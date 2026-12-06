@@ -110,6 +110,12 @@ function LoginFormInner({ next, notice }: { next?: string; notice?: string }) {
       const r = await verifyAccess(user);
       if (r.kind === "authorized") return router.replace(safeNext(next, r.home)); // the screen stays up until the admin replaces it
       if (r.kind === "not_authorized" || r.kind === "disabled") return router.replace(`/access-denied?r=${r.kind}`);
+      if (r.kind === "not_configured") {
+        await signOut(clientAuth).catch(() => {});
+        setError("Your sign-in worked, but this server can't finish it: its Firebase admin key isn't set (FIREBASE_SERVICE_ACCOUNT_BASE64). If you run this site, see README section 2.");
+        setBusy(null);
+        return setPhase("form");
+      }
       if (r.kind === "expired") {
         await signOut(clientAuth).catch(() => {});
         setError("Your sign-in expired. Please sign in again.");

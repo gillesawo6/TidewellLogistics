@@ -12,6 +12,7 @@ export type AccessResult =
   | { kind: "not_authorized" }
   | { kind: "disabled" }
   | { kind: "expired" }
+  | { kind: "not_configured" }
   | { kind: "error" };
 
 /** The sign-in method behind the user's current token ("password" or "google.com"). */
@@ -47,6 +48,7 @@ export async function openServerSession(user: User): Promise<AccessResult> {
     if (r.ok) return { kind: "authorized", role: j.role as Role, home: j.home ?? "/admin" };
     if (r.status === 403) return { kind: j.code === "disabled" ? "disabled" : "not_authorized" };
     if (r.status === 401) return { kind: "expired" };
+    if (j.code === "server_not_configured") return { kind: "not_configured" };
     return { kind: "error" };
   } catch {
     return { kind: "error" };

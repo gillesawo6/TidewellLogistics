@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { z } from "zod";
 import { FieldValue } from "firebase-admin/firestore";
-import { adminAuth, adminDb } from "@/lib/firebase/admin";
+import { adminAuth, adminDb, isFirebaseConfigured } from "@/lib/firebase/admin";
 import { ActionError, assertSameOrigin, SESSION_COOKIE, SESSION_DAYS, getSession } from "@/lib/server/auth";
 import { limitByIp } from "@/lib/server/rate-limit";
 import { handleError } from "@/lib/server/http";
@@ -20,6 +20,9 @@ const deny = (outcome: "not_authorized" | "disabled") =>
   );
 const failed = () => NextResponse.json({ code: "error", error: "We couldn't confirm your access. Try again." }, { status: 503 });
 
+/** Token problems the person can fix by signing in again. Anything else is the server's fault, not theirs. */
+const SIGN_IN_AGAIN = new Set(["auth/id-token-expired", "auth/id-token-revoked", "auth/invalid-id-token", "auth/argument-error", "auth/session-cookie-revoked"]);
+
 /**
  * The last step of signing in, for the server-rendered admin. The browser has already signed in with Firebase
  * and confirmed its own `authorized_users/{uid}` record through the Firestore SDK (components/auth). This route
@@ -33,12 +36,22 @@ export async function POST(req: Request) {
     await assertSameOrigin();
     await limitByIp("session", 20, 60_000);
     const b = body.parse(await req.json());
+    if (!isFirebaseConfigured()) {
+      // Without the Admin SDK key the server can't verify anyone. Say so, rather than blaming the person's sign-in.
+      console.error("[session] Firebase Admin credentials are missing: set FIREBASE_SERVICE_ACCOUNT_BASE64 (or FIREBASE_SERVICE_ACCOUNT_PATH locally). See README, section 2.");
+      return NextResponse.json({ code: "server_not_configured", error: "The server isn't set up to finish sign-in." }, { status: 503 });
+    }
     let decoded;
     try {
       decoded = await adminAuth().verifyIdToken(b.idToken, true);
     } catch (e) {
       const code = (e as { code?: string }).code;
       if (code === "auth/user-disabled") return deny("disabled");
+      if (!code || !SIGN_IN_AGAIN.has(code)) {
+        // e.g. a service account from another project ("incorrect aud claim"): a setup problem, logged for the owner.
+        console.error("[session] ID token check failed", code ?? "", (e as Error).message);
+        return failed();
+      }
       return NextResponse.json({ code: "expired", error: "Your sign-in expired. Please sign in again." }, { status: 401 });
     }
     if (Date.now() / 1000 - decoded.auth_time > 5 * 60) throw new ActionError("Please sign in again.", "unauthenticated");
