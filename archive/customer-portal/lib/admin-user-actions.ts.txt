@@ -1,0 +1,44 @@
+/* ───────── Customers & staff ───────── */
+
+export async function setUserStatusAction(_: FormState, fd: FormData): Promise<FormState> {
+  try {
+    const actor = await assertPerm("customers.manage");
+    const uid = String(fd.get("uid"));
+    const status = z.enum(["active", "suspended"]).parse(fd.get("status"));
+    if (uid === actor.uid) throw new ActionError("You can't suspend your own account.");
+    const target = await adminDb().collection("users").doc(uid).get();
+    if (target.get("role") === "super_admin" && actor.profile.role !== "super_admin") throw new ActionError("Only a super administrator can change another super administrator.", "forbidden");
+    await adminDb().collection("users").doc(uid).update({ status });
+    await adminAuth().updateUser(uid, { disabled: status === "suspended" });
+    if (status === "suspended") await adminAuth().revokeRefreshTokens(uid);
+    await audit(actor, `user.${status}`, { kind: "user", id: uid });
+    revalidatePath(`/admin/customers/${uid}`);
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function setRoleAction(_: FormState, fd: FormData): Promise<FormState> {
+  try {
+    const actor = await assertPerm("users.manage");
+    const email = z.string().trim().toLowerCase().email("Enter the person's account email").parse(fd.get("email"));
+    const role = z.enum(ROLES).parse(fd.get("role")) as Role;
+    const snap = await adminDb().collection("users").where("email", "==", email).limit(1).get();
+    if (snap.empty) throw new ActionError("No account with that email. Ask them to register first, then assign the role.", "not_found");
+    const uid = snap.docs[0].id;
+    if (uid === actor.uid && role !== "super_admin") {
+      const others = await adminDb().collection("users").where("role", "==", "super_admin").count().get();
+      if (others.data().count <= 1) throw new ActionError("You're the only super administrator. Promote someone else first.", "conflict");
+    }
+    await snap.docs[0].ref.update({ role });
+    await adminAuth().setCustomUserClaims(uid, { role });
+    await adminAuth().revokeRefreshTokens(uid); // role takes effect at next sign-in everywhere
+    await audit(actor, "user.role", { kind: "user", id: uid }, { email, role });
+    revalidatePath("/admin/users");
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+

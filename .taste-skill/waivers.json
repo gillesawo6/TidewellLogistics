@@ -1,0 +1,6 @@
+[
+  {"check": "focus-visible", "target": "nextjs-portal", "reason": "The Next.js development overlay, injected only by next dev; it does not exist in the production build."},
+  {"check": "copy-headings", "target": "h3.t-h3 \"Request a quote\"", "reason": "The six step names (Request a quote, Confirm the details, Arrange pickup...) are given word for word in the client's brief."},
+  {"check": "moment-none", "target": "(the page)", "reason": "The page's moment is RouteSteps in #how-it-works: a scroll-drawn route line lighting each stop, built as a React component, not a kit moment the checker can detect."},
+  {"check": "copy-fact", "target": "h1.enter.enter-2 \"Freight between Central Africa", "reason": "The first screen names the place twice (eyebrow 'Douala, Cameroon' and 'From Douala' in the lead); the brief gives no figures or prices to state."}
+]

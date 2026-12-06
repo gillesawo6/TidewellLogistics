@@ -1,0 +1,11 @@
+{
+ "page": null,
+ "url": "http://localhost:3100/",
+ "root": null,
+ "kind": "service",
+ "category": "freight forwarding: air, sea and road",
+ "primary": "Request a quote",
+ "rounds": 3,
+ "start": "2026-12-06T18:55:29.759Z",
+ "by": "gate.mjs --start"
+}

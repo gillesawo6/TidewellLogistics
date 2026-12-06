@@ -1,0 +1,10 @@
+rules_version = '2';
+// Uploaded documents are private. They are written and served only by the server,
+// which checks that the requester owns the quote/shipment or holds a staff permission.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

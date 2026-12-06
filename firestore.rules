@@ -1,0 +1,82 @@
+rules_version = '2';
+// Staff-only access. There are no customer accounts.
+//
+// Two kinds of access reach Firestore:
+//  1. The Next.js server, with the Admin SDK. It bypasses these rules; it checks the caller itself on every
+//     request (src/lib/server/auth.ts: session cookie + authorized_users/{uid}).
+//  2. The browser, with the Firebase SDK, under these rules. It needs exactly two things:
+//     - a signed-in person reads their own authorization record (to show "Verifying your access", then the
+//       admin, a refusal or a retry, and to notice revocation live);
+//     - the owner (role super_admin) manages the authorization list from Admin → Staff access.
+// Everything else is closed to browsers.
+//
+// authorized_users/{uid}, keyed by Firebase Auth UID:
+//   email (lowercase), displayName, role, status ("active" | "disabled" | "revoked"),
+//   allowedProviders (subset of ["password", "google.com"]), createdAt, updatedAt, createdBy, updatedBy, lastSignInAt
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function authzPath(uid) { return /databases/$(database)/documents/authorized_users/$(uid); }
+    function me() { return get(authzPath(request.auth.uid)).data; }
+
+    function knownRole(r) { return r in ['super_admin', 'admin', 'ops_manager', 'logistics_staff', 'support', 'finance']; }
+
+    // Mirrors evaluateAccess in src/lib/staff-access.ts: active, known role, this sign-in method allowed,
+    // and the token's email is the recorded email.
+    function isActiveStaff() {
+      return signedIn()
+        && exists(authzPath(request.auth.uid))
+        && me().status == 'active'
+        && knownRole(me().role)
+        && request.auth.token.firebase.sign_in_provider in me().allowedProviders
+        && request.auth.token.email is string
+        && request.auth.token.email.lower() == me().email;
+    }
+    function isOwner() { return isActiveStaff() && me().role == 'super_admin'; }
+
+    function validRecord(d) {
+      return d.keys().hasAll(['email', 'displayName', 'role', 'status', 'allowedProviders', 'createdAt', 'updatedAt', 'createdBy', 'updatedBy'])
+        && d.keys().hasOnly(['email', 'displayName', 'role', 'status', 'allowedProviders', 'createdAt', 'updatedAt', 'createdBy', 'updatedBy', 'lastSignInAt'])
+        && d.email is string && d.email.size() <= 254 && d.email == d.email.lower() && d.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && d.displayName is string && d.displayName.size() >= 1 && d.displayName.size() <= 120
+        && knownRole(d.role)
+        && d.status in ['active', 'disabled', 'revoked']
+        && d.allowedProviders is list && d.allowedProviders.size() >= 1 && d.allowedProviders.size() <= 2
+        && d.allowedProviders.hasOnly(['password', 'google.com'])
+        && d.updatedAt == request.time
+        && d.updatedBy == request.auth.token.email.lower();
+    }
+
+    match /authorized_users/{uid} {
+      // Your own record only (even when disabled, so the refusal can be explained). Never anyone else's.
+      allow get: if signedIn() && request.auth.uid == uid;
+      // The owner sees and manages the list.
+      allow get, list: if isOwner();
+      // The owner adds people. Nobody can create their own record (an owner already has one).
+      allow create: if isOwner()
+        && uid != request.auth.uid
+        && validRecord(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.createdBy == request.auth.token.email.lower();
+      // The owner changes role, status, methods or name of someone else. Nobody edits their own record, so
+      // nobody can raise their own role or re-activate themselves. The email and creation fields never change
+      // (a different person is a different UID), and the server's lastSignInAt is left as it is.
+      allow update: if isOwner()
+        && uid != request.auth.uid
+        && validRecord(request.resource.data)
+        && request.resource.data.email == resource.data.email
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.get('lastSignInAt', null) == resource.data.get('lastSignInAt', null);
+      // Removing access is done by status "revoked" (kept for the record); deleting is the owner's too.
+      allow delete: if isOwner() && uid != request.auth.uid;
+    }
+
+    // All other data (quotes, shipments, settings, messages, users, audit log, …) is read and written only by
+    // the server with the Admin SDK, after its own permission check.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

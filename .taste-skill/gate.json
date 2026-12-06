@@ -1,0 +1,536 @@
+{
+ "start": "2026-12-06T18:55:29.759Z",
+ "round": 3,
+ "idle": 0,
+ "errors": 0,
+ "status": "open",
+ "history": [
+  {
+   "at": "2026-12-06T18:57:46.778Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 67,
+   "round": 1,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-06T19:15:19.981Z",
+   "mode": "hook",
+   "host": "claude",
+   "status": "fail",
+   "fails": 13,
+   "round": 2,
+   "reused": false,
+   "stopHookActive": false,
+   "decision": "block",
+   "reason": "round 2 of 3: 13 FAILs remain:"
+  },
+  {
+   "at": "2026-12-06T19:30:50.534Z",
+   "mode": "hook",
+   "host": "claude",
+   "status": "open",
+   "fails": 4,
+   "round": 3,
+   "reused": false,
+   "stopHookActive": true,
+   "decision": "block",
+   "reason": "rounds used up (3 of 3), 4 FAILs open:"
+  },
+  {
+   "at": "2026-12-06T19:31:01.457Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "no build is active here",
+   "stopHookActive": true
+  },
+  {
+   "at": "2026-12-06T19:40:17.757Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "no build is active here",
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-06T20:17:50.403Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "no build is active here",
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-06T20:35:26.135Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "no build is active here",
+   "stopHookActive": false
+  }
+ ],
+ "max": 3,
+ "marker": {
+  "page": null,
+  "url": "http://localhost:3100/",
+  "root": null,
+  "kind": "service",
+  "category": "freight forwarding: air, sea and road",
+  "primary": "Request a quote",
+  "rounds": 3,
+  "start": "2026-12-06T18:55:29.759Z",
+  "by": "gate.mjs --start"
+ },
+ "manual": true,
+ "roundKey": "f4d9a6a0e4940407:4eaa73fa",
+ "roundFree": false,
+ "idleFree": false,
+ "blockKey": null,
+ "fp": "f4d9a6a0e4940407",
+ "page": "http://localhost:3100/",
+ "found": {
+  "fails": [
+   {
+    "check": "copy-fact",
+    "where": "section.relative.isolate > div.wrap.relative > div.hero-text > h1.enter.enter-2 \"Freight between Central Africa and the w\"",
+    "msg": "the first screen holds no number, price, date, place, platform or genre",
+    "fix": "put one hard fact from the brief on the first screen: a number, a price, a date, the place, the platforms it runs on or a game's genre; take it from the brief or remove the claim",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "copy-fact"
+    ],
+    "wheres": [
+     "section.relative.isolate > div.wrap.relative > div.hero-text > h1.enter.enter-2 \"Freight between Central Africa and the w\""
+    ]
+   },
+   {
+    "check": "copy-headings",
+    "where": "ol > li.relative.py-5:nth-of-type(1) > div > h3.t-h3 \"Request a quote\"",
+    "msg": "\"Request a quote\" names no product, part, place or section (3 headings like it; at most one brand line per page) (and 2 more like it: \"Confirm the details\", \"Arrange pickup\")",
+    "fix": "name the thing in every heading: the product, a part, the place or a section noun",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "copy-headings"
+    ],
+    "wheres": [
+     "ol > li.relative.py-5:nth-of-type(1) > div > h3.t-h3 \"Request a quote\""
+    ]
+   },
+   {
+    "check": "section-gaps",
+    "where": "main#main > section.sec:nth-of-type(2) / section#how-it-works",
+    "msg": "147px between these sections, +131% against the median 64px of gaps at a change of ground",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-gaps"
+    ],
+    "wheres": [
+     "main#main > section.sec:nth-of-type(2) / section#how-it-works"
+    ]
+   },
+   {
+    "check": "focus-visible",
+    "where": "script:nth-of-type(5) > nextjs-portal",
+    "msg": "Tab stop 40, nextjs-portal \"\": the focus lands on something you cannot see",
+    "fix": "keep the kit's ring (system.css :focus-visible, 2px in --action, there at once); a control that hides itself shows on focus",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "focus-visible"
+    ],
+    "wheres": [
+     "script:nth-of-type(5) > nextjs-portal"
+    ]
+   },
+   {
+    "check": "moment-none",
+    "where": "(the page)",
+    "msg": "a service page (--type) deals no moment: every kind carries one, two on a long page (moments.md)",
+    "fix": "deal one (moments.mjs pick --page service --photo) and mount it in its own section",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "moment-none"
+    ],
+    "wheres": [
+     "(the page)"
+    ]
+   },
+   {
+    "check": "edge-left",
+    "where": "#how-it-works ol.lg:flex.lg:h-full \"Request a quoteTell us the route\"",
+    "msg": "starts at x 76; the lines are 16 and the column starts",
+    "fix": "start it on the .wrap left line",
+    "widths": [
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "edge-left"
+    ],
+    "wheres": [
+     "#how-it-works ol.lg:flex.lg:h-full \"Request a quoteTell us the route\""
+    ]
+   },
+   {
+    "check": "screen-height",
+    "where": "section.sec section.sec \"Four freight services, one team.\"",
+    "msg": "3060px, 3.93 screens; a section is exactly one or two (--h), or on a phone at least one that its content fills",
+    "fix": "make the section exactly one or two screens (--h: 1 or 2)",
+    "widths": [
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "screen-height"
+    ],
+    "wheres": [
+     "section.sec section.sec \"Four freight services, one team.\""
+    ]
+   },
+   {
+    "check": "neighbour",
+    "where": "#how-it-works section.sec.bg-surface \"How shipping worksHow freight mo\"",
+    "msg": "framed, 236px of section.sec.bg-night section.sec.bg-night \"Four promises behind every freig\" shows",
+    "fix": "keep the next section's heading and picture out of this screen",
+    "widths": [
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "neighbour"
+    ],
+    "wheres": [
+     "#how-it-works section.sec.bg-surface \"How shipping worksHow freight mo\""
+    ]
+   }
+  ],
+  "warns": [
+   {
+    "check": "pinned",
+    "where": "section#how-it-works > div.wrap.grid > div:nth-of-type(1) \"HOW SHIPPING WORKS How freight moves, fr\"",
+    "msg": "held on screen for 1 screen of scroll (position: sticky) while the page moves on (a narrow sticky column)",
+    "fix": "let the section scroll with the page",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-headings",
+    "where": "ul.mt-12.grid > li.glass-dark.flex:nth-of-type(1) > div > h3.text-xl.font-semibold \"Say the real date\"",
+    "msg": "the card title \"Say the real date\" names no product, part, place or section (4 card titles like it) (and 3 more like it: \"Paperwork done right\", \"One owner per shipment\", \"Cargo treated as yours\")",
+    "fix": "name the thing in every heading: the product, a part, the place or a section noun",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-buttons",
+    "where": "div:nth-of-type(2) > form > div.flex.items-center > button.btn.btn-primary \"Track\"",
+    "msg": "\"Track\" does not start with a verb (book, buy, try, start, get, see...)",
+    "fix": "label buttons with a verb and what the visitor gets (\"Book a room\", \"Start free trial\")",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#how-it-works / main#main > section.sec.bg-night",
+    "msg": "72px between these sections, +31% against the median 55px",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "photo-set",
+    "where": "main#main > section.relative.isolate > img.object-cover.layer \"image\"",
+    "msg": "7 photographs in more than one look: warm and cool photographs mixed (b* -13 to +5); the odd one out is image",
+    "fix": "grade the photographs to one look (light, colour, warmth), or replace the odd one out",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "photo-credit",
+    "where": "(the page text)",
+    "msg": "1 library source (wikimedia): the page credits wikimedia; confirm each shows the client's own product, place or people",
+    "fix": "confirm the library photograph shows the client's own product, place or people; otherwise replace it",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-length",
+    "where": "h2#how-h \"How freight moves, from quote to signatu\"",
+    "msg": "a section heading of 7 words on 4 lines at 64px: a paragraph set in display type",
+    "fix": "cut the heading to one short line (2 to 12 words) and move the rest into the text under it",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "photo-repeat",
+    "where": "li:nth-of-type(1) > a.card.card-link > div.photo-frame > img.h-full.w-full \"image\"",
+    "msg": "the photograph image is shown 7 times on the page: a picture the visitor has already seen",
+    "fix": "show each photograph once: a different picture of what this section names, or none",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "action-repeat",
+    "where": "nav.pointer-events-auto.relative > ul.hidden.items-center > li:nth-of-type(2) > a.relative.inline-flex \"track\"",
+    "msg": "\"track\" shows 2 times on the first screen at 1440px (nav, hero): the nav's button and the hero's; nothing else on the screen may repeat it",
+    "fix": "show the action once a screen besides the nav's button: the hero's, the close's or the phone bar's, never all at once",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "action-repeat",
+    "where": "div.wrap.relative:nth-of-type(1) > nav.pointer-events-auto.relative > div.flex.items-center > a.btn.btn-accent:nth-of-type(2) \"request a quote\"",
+    "msg": "\"request a quote\" shows 2 times on the first screen at 1440px (nav, hero): the nav's button and the hero's; nothing else on the screen may repeat it",
+    "fix": "show the action once a screen besides the nav's button: the hero's, the close's or the phone bar's, never all at once",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "form-fields",
+    "where": "div.wrap.relative > div.enter.enter-4:nth-of-type(2) > div:nth-of-type(2) > form",
+    "msg": "the form has no status line (role=\"status\"): sending, sent and errors are never read out",
+    "fix": "give each field its type, autocomplete and inputmode, never block paste or disable the button before a submit, and add the status line (references/system.md, Forms)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav",
+    "where": "div.wrap.relative > nav.pointer-events-auto.relative > div.flex.items-center > button.inline-flex.size-11",
+    "msg": "the nav is lopsided: its last item ends 12px inside the content's edge (374px), while its first starts on the other edge",
+    "fix": "start the nav's first item and end its last on the content's two edges",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "text-only",
+    "where": "section#how-it-works \"How freight moves, from quote to signatu\"",
+    "msg": "the section is only text: no picture, icon, mock or effect in it",
+    "fix": "give the section a visual: a photograph that fits, the real icons, or a UI fragment on a ground",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "off-grid",
+    "where": "div.closing__cta.mb-12 > div:nth-of-type(1) > div.mt-6.flex > a.btn.btn-primary \"Talk to the team\"",
+    "msg": "left edge at 209px, 2px off a common edge of its section at 207px (5 elements)",
+    "fix": "move it onto the page margin, or the column edge its section uses",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "busy-ground",
+    "where": "section.relative.isolate > div.wrap.relative > div.hero-text > h1.enter.enter-2 \"Freight between Central Africa and the w\"",
+    "msg": "text over a detailed part of a picture (its ground changes by 1.7 L* from one pixel to the next under the words) (and 1 more like it: \"Reliable logistics conne\")",
+    "fix": "move the text to a calm part of the picture, or put it on a panel",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "fold-cut",
+    "where": "div.enter.enter-4 > div:nth-of-type(2) > form > label.block.text-sm \"Track a shipment\"",
+    "msg": "a line of the hero text is sliced by the bottom of the first screen",
+    "fix": "size the hero so the heading ends above the fold, or starts below it",
+    "widths": [
+     320
+    ],
+    "from": "consistency"
+   }
+  ],
+  "crashed": [],
+  "seconds": {
+   "consistency": 103,
+   "layout": 14
+  }
+ },
+ "open": [
+  {
+   "check": "section-gaps",
+   "where": "main#main > section.sec:nth-of-type(2) / section#how-it-works",
+   "msg": "147px between these sections, +131% against the median 64px of gaps at a change of ground",
+   "fix": "use one gap between sections (all within 25% of each other)",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-gaps"
+   ],
+   "wheres": [
+    "main#main > section.sec:nth-of-type(2) / section#how-it-works"
+   ]
+  },
+  {
+   "check": "edge-left",
+   "where": "#how-it-works ol.lg:flex.lg:h-full \"Request a quoteTell us the route\"",
+   "msg": "starts at x 76; the lines are 16 and the column starts",
+   "fix": "start it on the .wrap left line",
+   "widths": [
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "edge-left"
+   ],
+   "wheres": [
+    "#how-it-works ol.lg:flex.lg:h-full \"Request a quoteTell us the route\""
+   ]
+  },
+  {
+   "check": "screen-height",
+   "where": "section.sec section.sec \"Four freight services, one team.\"",
+   "msg": "3060px, 3.93 screens; a section is exactly one or two (--h), or on a phone at least one that its content fills",
+   "fix": "make the section exactly one or two screens (--h: 1 or 2)",
+   "widths": [
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "screen-height"
+   ],
+   "wheres": [
+    "section.sec section.sec \"Four freight services, one team.\""
+   ]
+  },
+  {
+   "check": "neighbour",
+   "where": "#how-it-works section.sec.bg-surface \"How shipping worksHow freight mo\"",
+   "msg": "framed, 236px of section.sec.bg-night section.sec.bg-night \"Four promises behind every freig\" shows",
+   "fix": "keep the next section's heading and picture out of this screen",
+   "widths": [
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "neighbour"
+   ],
+   "wheres": [
+    "#how-it-works section.sec.bg-surface \"How shipping worksHow freight mo\""
+   ]
+  }
+ ],
+ "waived": [
+  {
+   "check": "copy-fact",
+   "where": "section.relative.isolate > div.wrap.relative > div.hero-text > h1.enter.enter-2 \"Freight between Central Africa and the w\"",
+   "msg": "the first screen holds no number, price, date, place, platform or genre",
+   "fix": "put one hard fact from the brief on the first screen: a number, a price, a date, the place, the platforms it runs on or a game's genre; take it from the brief or remove the claim",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "copy-fact"
+   ],
+   "wheres": [
+    "section.relative.isolate > div.wrap.relative > div.hero-text > h1.enter.enter-2 \"Freight between Central Africa and the w\""
+   ],
+   "reason": "The first screen names the place twice (eyebrow 'Douala, Cameroon' and 'From Douala' in the lead); the brief gives no figures or prices to state."
+  },
+  {
+   "check": "copy-headings",
+   "where": "ol > li.relative.py-5:nth-of-type(1) > div > h3.t-h3 \"Request a quote\"",
+   "msg": "\"Request a quote\" names no product, part, place or section (3 headings like it; at most one brand line per page) (and 2 more like it: \"Confirm the details\", \"Arrange pickup\")",
+   "fix": "name the thing in every heading: the product, a part, the place or a section noun",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "copy-headings"
+   ],
+   "wheres": [
+    "ol > li.relative.py-5:nth-of-type(1) > div > h3.t-h3 \"Request a quote\""
+   ],
+   "reason": "The six step names (Request a quote, Confirm the details, Arrange pickup...) are given word for word in the client's brief."
+  },
+  {
+   "check": "focus-visible",
+   "where": "script:nth-of-type(5) > nextjs-portal",
+   "msg": "Tab stop 40, nextjs-portal \"\": the focus lands on something you cannot see",
+   "fix": "keep the kit's ring (system.css :focus-visible, 2px in --action, there at once); a control that hides itself shows on focus",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "focus-visible"
+   ],
+   "wheres": [
+    "script:nth-of-type(5) > nextjs-portal"
+   ],
+   "reason": "The Next.js development overlay, injected only by next dev; it does not exist in the production build."
+  },
+  {
+   "check": "moment-none",
+   "where": "(the page)",
+   "msg": "a service page (--type) deals no moment: every kind carries one, two on a long page (moments.md)",
+   "fix": "deal one (moments.mjs pick --page service --photo) and mount it in its own section",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "moment-none"
+   ],
+   "wheres": [
+    "(the page)"
+   ],
+   "reason": "The page's moment is RouteSteps in #how-it-works: a scroll-drawn route line lighting each stop, built as a React component, not a kit moment the checker can detect."
+  }
+ ],
+ "warnCount": 16,
+ "at": "2026-12-06T19:30:50.536Z",
+ "session": "93512f3b-5e0f-491d-ab75-a9150756a7ec",
+ "openTold": true
+}

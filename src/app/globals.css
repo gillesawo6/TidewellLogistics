@@ -1,0 +1,379 @@
+@import "tailwindcss";
+
+/* ───────────────────────── Tokens ───────────────────────── */
+@theme {
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --color-ground: #f4f1ea;     /* warm paper */
+  --color-surface: #ffffff;
+  --color-surface-2: #ece7dc;
+  --color-ink: #0e1726;        /* harbour night */
+  --color-ink-2: #2b3340;
+  --color-muted: #5b6472;
+  --color-line: #e2dcd0;
+  --color-accent: #b8532a;     /* laterite clay */
+  --color-accent-2: #9c4421;
+  --color-accent-soft: #f3e1d6;
+  --color-sea: #1f4e5f;
+  --color-night: #0b1220;
+  --color-ok: #2f7d4f;
+  --color-ok-soft: #e2f0e6;
+  --color-warn: #a86a12;
+  --color-warn-soft: #f7ebd2;
+  --color-danger: #b42318;
+  --color-danger-soft: #f9e0dd;
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --shadow-soft: 0 1px 2px rgb(14 23 38 / 0.04), 0 8px 24px -12px rgb(14 23 38 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(14 23 38 / 0.05), 0 18px 40px -18px rgb(14 23 38 / 0.28);
+}
+
+:root {
+  color-scheme: light;
+  --nav-h: 64px;
+  --gutter: clamp(16px, 4vw, 40px);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+  scroll-padding-top: calc(var(--nav-h) + 24px);
+}
+body {
+  background: var(--color-ground);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+::selection { background: var(--color-accent); color: #fff; }
+
+/* ───────────────────────── Type ─────────────────────────
+   Tracking tightens as size grows; leading loosens as size shrinks. */
+@layer base {
+  h1, h2, h3, h4 { text-wrap: balance; color: var(--color-ink); }
+  p { text-wrap: pretty; }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 6px; }
+}
+
+@layer components {
+  /* One container line for every section and the nav: the box itself sits on the line (margins, not padding). */
+  .wrap { width: min(100% - 2 * var(--gutter), 1200px); margin-inline: auto; padding-inline: 0; }
+
+  /* Home sections are whole screens: --h 1 or 2. Phones let them grow with their content. */
+  .sec { position: relative; isolation: isolate; padding-block: 72px; }
+  .sec > .wrap { position: relative; z-index: 1; }
+  @media (min-width: 1024px) {
+    .sec { min-height: calc(var(--h, 1) * 100vh); padding-block: 64px 72px; display: flex; flex-direction: column; justify-content: center; }
+  }
+  .layer { z-index: 0; }
+
+  /* Photo layers fade into the section ground instead of sitting under a separate scrim. */
+  /* Phones: the text starts high, so the photo dims early. Desktop: dim under the nav and under the text, full in between. */
+  .fade-hero {
+    -webkit-mask-image: linear-gradient(180deg, rgb(0 0 0 / 0.85) 0%, rgb(0 0 0 / 0.38) 18%, rgb(0 0 0 / 0.22) 55%, rgb(0 0 0 / 0.14) 100%);
+            mask-image: linear-gradient(180deg, rgb(0 0 0 / 0.85) 0%, rgb(0 0 0 / 0.38) 18%, rgb(0 0 0 / 0.22) 55%, rgb(0 0 0 / 0.14) 100%);
+  }
+  @media (min-width: 1024px) {
+    .fade-hero {
+      -webkit-mask-image: linear-gradient(180deg, rgb(0 0 0 / 0.3) 0%, rgb(0 0 0 / 0.9) 11%, rgb(0 0 0 / 0.55) 22%, rgb(0 0 0 / 0.26) 32%, rgb(0 0 0 / 0.18) 100%);
+              mask-image: linear-gradient(180deg, rgb(0 0 0 / 0.3) 0%, rgb(0 0 0 / 0.9) 11%, rgb(0 0 0 / 0.55) 22%, rgb(0 0 0 / 0.26) 32%, rgb(0 0 0 / 0.18) 100%);
+    }
+  }
+  .fade-side {
+    opacity: 0.55;
+    -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.15) 0%, rgb(0 0 0 / 0.35) 40%, #000 100%);
+            mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.15) 0%, rgb(0 0 0 / 0.35) 40%, #000 100%);
+  }
+
+  /* Desktop nav pill: clear over the home hero, glass everywhere else.
+     The glass lives on a pseudo-element, not the pill itself: an element with backdrop-filter becomes the
+     "backdrop root" for everything inside it, which would stop the Services menu from blurring the page. */
+  @media (min-width: 1024px) {
+    .nav-pill::before {
+      content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+      opacity: 0; transition: opacity 300ms ease;
+      background: rgb(255 255 255 / 0.74);
+      backdrop-filter: blur(24px) saturate(180%);
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8), 0 0 0 1px rgb(14 23 38 / 0.07), var(--shadow-soft);
+    }
+    header.nav:not([data-light="true"]) .nav-pill::before { opacity: 1; }
+  }
+  @media (min-width: 1024px) and (prefers-reduced-transparency: reduce) {
+    .nav-pill::before { background: #fff; backdrop-filter: none; }
+  }
+
+  /* Liquid glass for floating menus: a thick, bright material. Heavy blur so text behind it turns to soft
+     colour, a high-opacity milky fill so its own text always wins, a specular rim lit from above and a
+     deep shadow that lifts it off busy pages. */
+  .glass-menu {
+    position: relative;
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.9) 0%, rgb(251 249 245 / 0.84) 100%);
+    backdrop-filter: blur(44px) saturate(190%) brightness(1.06);
+
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.95),
+      inset 0 -1px 0 rgb(14 23 38 / 0.04),
+      0 0 0 1px rgb(14 23 38 / 0.08),
+      0 2px 6px -2px rgb(14 23 38 / 0.08),
+      0 30px 70px -24px rgb(14 23 38 / 0.38);
+  }
+  /* The rim: a thin gradient border, brighter at the top edge where the light hits. */
+  .glass-menu::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; padding: 1px;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.2) 40%, rgb(255 255 255 / 0.5));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+  }
+  .glass-menu > * { position: relative; }
+  @media (prefers-reduced-transparency: reduce) {
+    .glass-menu { background: #fff; backdrop-filter: none; }
+  }
+
+  .skip-link { position: absolute; left: 0; top: 0; z-index: 70; transform: translateY(-150%); border-radius: 999px; background: var(--color-ink); color: #fff; padding: 0.6rem 1rem; font-weight: 600; font-size: 0.9rem; }
+  .skip-link:focus-visible { transform: none; }
+
+  .t-display { font-size: clamp(2.6rem, 6.4vw, 5.6rem); line-height: 0.98; letter-spacing: -0.045em; font-weight: 600; }
+  .t-h1 { font-size: clamp(2.2rem, 4.6vw, 4rem); line-height: 1.02; letter-spacing: -0.04em; font-weight: 600; }
+  .t-h2 { font-size: clamp(1.8rem, 3.4vw, 3rem); line-height: 1.06; letter-spacing: -0.035em; font-weight: 600; }
+  .t-h3 { font-size: clamp(1.25rem, 1.6vw, 1.5rem); line-height: 1.2; letter-spacing: -0.02em; font-weight: 600; }
+  .t-lead { font-size: clamp(1.06rem, 1.3vw, 1.25rem); line-height: 1.55; letter-spacing: -0.006em; color: var(--color-ink-2); }
+  .t-body { font-size: 1rem; line-height: 1.6; color: var(--color-ink-2); }
+  .t-small { font-size: 0.875rem; line-height: 1.5; color: var(--color-muted); }
+  .t-eyebrow { font-size: 0.78rem; line-height: 1; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; color: var(--color-muted); }
+  .t-mono { font-family: var(--font-mono); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+  .t-num { font-variant-numeric: tabular-nums; }
+
+  /* ───────── Buttons ─────────
+     Primary is the one tactile ("clay") surface: soft inner highlight, pressed on :active. */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    min-height: 44px; padding: 0 1.25rem; border-radius: 999px;
+    font-size: 0.95rem; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap;
+    transition: transform 160ms var(--ease-out), background-color 200ms ease, box-shadow 200ms ease, color 200ms ease;
+    -webkit-tap-highlight-color: transparent; user-select: none;
+  }
+  .btn:active:not(:disabled) { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-lg { min-height: 52px; padding: 0 1.6rem; font-size: 1rem; }
+  .btn-sm { min-height: 36px; padding: 0 0.9rem; font-size: 0.85rem; }
+
+  .btn-primary {
+    background: var(--color-ink); color: #fff;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 -2px 0 rgb(0 0 0 / 0.25), 0 6px 16px -6px rgb(14 23 38 / 0.45);
+  }
+  .btn-accent {
+    background: var(--color-accent); color: #fff;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -2px 0 rgb(0 0 0 / 0.18), 0 8px 20px -8px rgb(184 83 42 / 0.6);
+  }
+  .btn-secondary { background: var(--color-surface); color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-line); }
+  .btn-ghost { background: transparent; color: var(--color-ink); }
+  .btn-danger { background: var(--color-danger); color: #fff; }
+  .btn-glass {
+    color: #fff; background: rgb(255 255 255 / 0.14);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), inset 0 0 0 1px rgb(255 255 255 / 0.22);
+    backdrop-filter: blur(16px) saturate(160%);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-primary:hover:not(:disabled) { background: #1b2638; }
+    .btn-accent:hover:not(:disabled) { background: var(--color-accent-2); }
+    .btn-secondary:hover:not(:disabled) { box-shadow: inset 0 0 0 1px #c9c1b1; background: #fbfaf7; }
+    .btn-ghost:hover:not(:disabled) { background: rgb(14 23 38 / 0.05); }
+    .btn-glass:hover:not(:disabled) { background: rgb(255 255 255 / 0.22); }
+    .btn .arrow { transition: transform 200ms var(--ease-out); }
+    .btn:hover .arrow { transform: translateX(3px); }
+  }
+
+  /* ───────── Materials ─────────
+     Each material has one job, so surfaces stay quiet and the few expressive ones mean something:
+     · Liquid glass (.glass-menu): floating menus and the scrolled nav pill only — layers that float over content.
+     · Frosted glass (.glass, .btn-glass): controls set over photographs or film, never cards on a flat ground.
+     · Clay highlight (inset top light on .btn-primary / .btn-accent): the pressable primary actions only.
+     · Raised panel (.panel-raised): a working tool on a page (the tracking entry), one per page at most.
+     · Everything else is flat: rules, type and photographs. Radii: 6px photos, 12px inputs, 16–24px panels, pills for buttons.
+  */
+  .panel-raised { background: var(--color-surface); box-shadow: 0 0 0 1px var(--color-line), 0 1px 0 rgb(255 255 255 / 0.8) inset, 0 18px 40px -22px rgb(14 23 38 / 0.28), 0 4px 10px -6px rgb(14 23 38 / 0.12); }
+  .glass {
+    background: rgb(255 255 255 / 0.72);
+    backdrop-filter: blur(20px) saturate(180%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 0 0 1px rgb(14 23 38 / 0.06), var(--shadow-soft);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .glass { background: #fff; backdrop-filter: none; }
+    .btn-glass { background: rgb(11 18 32 / 0.85); backdrop-filter: none; }
+  }
+
+  .card { background: var(--color-surface); border-radius: var(--radius-lg); box-shadow: 0 0 0 1px var(--color-line); }
+  .card-link { transition: transform 220ms var(--ease-out), box-shadow 220ms var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) {
+    .card-link:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px #d6cfbf, var(--shadow-lift); }
+  }
+
+  .photo-frame { overflow: hidden; border-radius: var(--radius-lg); background: var(--color-surface-2); }
+  .photo-frame img { transition: transform 700ms var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) {
+    a:hover .photo-frame img, .photo-frame:hover img { transform: scale(1.03); }
+  }
+
+  .link-u { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 260ms var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) { .link-u:hover { background-size: 100% 1px; } }
+
+  /* ───────── Forms ───────── */
+  .label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--color-ink); margin-bottom: 0.4rem; letter-spacing: -0.005em; }
+  .hint { font-size: 0.8rem; color: var(--color-muted); margin-top: 0.35rem; }
+  .err { font-size: 0.8rem; color: var(--color-danger); margin-top: 0.35rem; font-weight: 500; }
+  .input {
+    width: 100%; min-height: 48px; padding: 0.7rem 0.95rem; border-radius: 12px;
+    background: var(--color-surface); color: var(--color-ink); font-size: 1rem;
+    box-shadow: inset 0 0 0 1px var(--color-line), inset 0 1px 2px rgb(14 23 38 / 0.04);
+    transition: box-shadow 160ms var(--ease-out), background-color 160ms ease;
+    appearance: none;
+  }
+  .input::placeholder { color: #98a0ab; }
+  .input:hover { box-shadow: inset 0 0 0 1px #cfc7b7; }
+  .input:focus { outline: none; box-shadow: inset 0 0 0 1.5px var(--color-ink), 0 0 0 4px rgb(14 23 38 / 0.08); }
+  .input[aria-invalid="true"] { box-shadow: inset 0 0 0 1.5px var(--color-danger), 0 0 0 4px rgb(180 35 24 / 0.08); }
+  textarea.input { min-height: 120px; resize: vertical; }
+  select.input {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='m1 1.5 5 5 5-5' stroke='%235B6472' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 14px center; padding-right: 2.4rem;
+  }
+
+  /* ───────── Status chips ───────── */
+  .chip { display: inline-flex; align-items: center; gap: 0.4rem; height: 26px; padding: 0 0.65rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; letter-spacing: -0.005em; white-space: nowrap; }
+  .chip::before { content: ""; width: 6px; height: 6px; border-radius: 99px; background: currentColor; }
+  .chip-neutral { background: var(--color-surface-2); color: var(--color-ink-2); }
+  .chip-progress { background: #dfeaee; color: var(--color-sea); }
+  .chip-ok { background: var(--color-ok-soft); color: var(--color-ok); }
+  .chip-warn { background: var(--color-warn-soft); color: var(--color-warn); }
+  .chip-danger { background: var(--color-danger-soft); color: var(--color-danger); }
+  .chip-accent { background: var(--color-accent-soft); color: var(--color-accent-2); }
+
+  /* ───────── Tables (admin) ───────── */
+  .table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.9rem; }
+  .table th { text-align: left; font-weight: 600; color: var(--color-muted); font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; padding: 0.8rem 1rem; border-bottom: 1px solid var(--color-line); white-space: nowrap; }
+  .table td { padding: 0.9rem 1rem; border-bottom: 1px solid var(--color-line); vertical-align: middle; }
+  .table tr:last-child td { border-bottom: 0; }
+  .table tbody tr { transition: background-color 120ms ease; }
+  .table tbody tr:hover { background: #faf8f4; }
+
+  .skeleton { background: linear-gradient(90deg, #ebe6dc 0%, #f4f1ea 50%, #ebe6dc 100%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; border-radius: 8px; }
+}
+
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+/* Hero entrance: once, on load. */
+@keyframes rise { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes settle { from { transform: scale(1.06); } to { transform: scale(1); } }
+.enter { animation: rise 900ms var(--ease-out) both; }
+.enter-1 { animation-delay: 80ms; } .enter-2 { animation-delay: 180ms; } .enter-3 { animation-delay: 300ms; } .enter-4 { animation-delay: 440ms; }
+.hero-photo { animation: settle 2200ms var(--ease-out) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+}
+@keyframes menu { from { opacity: 0; transform: translateY(-4px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+/* ═════════════════════ Cinematic layer ═════════════════════
+   Two voices: the display grotesk for claims, the mono for operational facts (scene numbers, lanes, labels).
+   Motion is transform / opacity / clip-path only, and every reveal has a no-JS default of "shown". */
+@layer components {
+  .t-mega { font-size: clamp(2.75rem, 7.4vw, 7.4rem); line-height: 0.92; letter-spacing: -0.052em; font-weight: 600; }
+  .t-tag { font-family: var(--font-mono); font-size: 0.75rem; line-height: 1.2; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+  /* Hero: natural colour, darkened only where text sits (top for the nav, bottom for the headline). */
+  .hero-scrim {
+    position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      linear-gradient(180deg, rgb(11 18 32 / 0.5) 0%, rgb(11 18 32 / 0) 18%),
+      linear-gradient(0deg, rgb(11 18 32 / 0.92) 0%, rgb(11 18 32 / 0.62) 30%, rgb(11 18 32 / 0) 62%);
+  }
+  /* Phones: the copy fills most of the frame, so the film is dimmed evenly behind it. */
+  @media (max-width: 1023px) {
+    .hero-scrim { background: linear-gradient(0deg, rgb(11 18 32 / 0.94) 0%, rgb(11 18 32 / 0.72) 45%, rgb(11 18 32 / 0.5) 100%); }
+  }
+  .hero-media video { opacity: 0; transition: opacity 1200ms ease; }
+  .hero-media video[data-playing="true"] { opacity: 1; }
+
+  /* Headline lines rise out of a mask, once, on load. */
+  .line { display: block; overflow: hidden; padding-bottom: 0.07em; margin-bottom: -0.07em; }
+  .line > span { display: block; animation: line-up 1100ms var(--ease-out) both; animation-delay: calc(150ms + var(--i, 0) * 110ms); }
+
+  /* Words rise out of a mask when their block scrolls into view ([data-reveal] gets data-in from RevealObserver). */
+  .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+  .w > span { display: inline-block; transition: transform 900ms var(--ease-out); transition-delay: calc(var(--i, 0) * 38ms); }
+  /* Hidden start states only where scripting runs, so nothing is ever hidden from a reader without JS. */
+  @media (scripting: enabled) {
+    :root [data-reveal]:not([data-in]) .w > span { transform: translateY(110%); }
+
+    /* Photos open like an aperture as they arrive. */
+    :root [data-reveal="clip"] { clip-path: inset(10% 8% 10% 8%); transition: clip-path 1300ms var(--ease-out); }
+    :root [data-reveal="clip"][data-in] { clip-path: inset(0 0 0 0); }
+    :root [data-reveal="clip"] img { transform: scale(1.12); transition: transform 1600ms var(--ease-out); }
+    :root [data-reveal="clip"][data-in] img { transform: none; }
+
+    /* Fades for supporting copy: short, small travel, after the heading. */
+    :root [data-reveal="fade"] { opacity: 0; transform: translateY(10px); transition: opacity 700ms ease 200ms, transform 900ms var(--ease-out) 200ms; }
+    :root [data-reveal="fade"][data-in] { opacity: 1; transform: none; }
+  }
+
+  /* ───── The shipment story: pinned on desktop, stacked on phones ───── */
+  .story-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, rgb(11 18 32 / 0.9) 0%, rgb(11 18 32 / 0.55) 32%, rgb(11 18 32 / 0) 62%), linear-gradient(180deg, rgb(11 18 32 / 0.7) 0%, rgb(11 18 32 / 0.25) 18%, rgb(11 18 32 / 0) 30%); }
+  /* Desktop: the scene rail sits on the right edge, so the photo darkens a little there too. */
+  @media (min-width: 1024px) { .story-shade { background-image: linear-gradient(0deg, rgb(11 18 32 / 0.9) 0%, rgb(11 18 32 / 0.55) 32%, rgb(11 18 32 / 0) 62%), linear-gradient(180deg, rgb(11 18 32 / 0.7) 0%, rgb(11 18 32 / 0.25) 18%, rgb(11 18 32 / 0) 30%), linear-gradient(270deg, rgb(11 18 32 / 0.6) 0%, rgb(11 18 32 / 0) 28%); } }
+  /* ───── Editorial rail (services) ───── */
+  .rail { display: grid; grid-auto-flow: column; grid-auto-columns: min(82vw, 360px); gap: 20px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; padding-inline: max(var(--gutter), calc((100vw - 1200px) / 2)); scroll-padding-inline: max(var(--gutter), calc((100vw - 1200px) / 2)); }
+  .rail::-webkit-scrollbar { display: none; }
+  .rail > * { scroll-snap-align: start; }
+  @media (min-width: 1024px) { .rail { grid-auto-columns: calc((min(100vw - 2 * var(--gutter), 1200px) - 3 * 24px) / 3.6); gap: 24px; } }
+  .rail[data-dragging="true"] { scroll-snap-type: none; cursor: grabbing; user-select: none; }
+  .rail[data-dragging="true"] a { pointer-events: none; }
+  @media (hover: hover) and (pointer: fine) { .rail { cursor: grab; } }
+}
+
+@keyframes line-up { from { transform: translateY(105%); } to { transform: none; } }
+
+/* ───── The shipment story, pinned (desktop, with JS) ─────
+   Unlayered on purpose: these must beat the phone layout's Tailwind utilities on the same elements. */
+/* The pinned layout needs the script that drives it, so it only applies where scripting runs. */
+@media (min-width: 1024px) and (scripting: enabled) {
+  :root .story { height: calc(var(--n) * 85vh + 100vh); }
+  :root .story-stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+  :root .story-head { position: absolute; inset-inline: 0; top: 0; padding-block: 40px 0; }
+  :root .story-list, :root .story-scene { position: absolute; inset: 0; }
+  :root .story-scene .story-media[data-reveal] { position: absolute; inset: 0; aspect-ratio: auto; }
+  :root .story-copy { position: absolute; inset-inline: 0; bottom: 0; margin-top: 0; padding-bottom: 9vh; }
+  :root .story-rail { display: block; }
+  :root .story-scene .story-media[data-reveal] { clip-path: inset(100% 0 0 0); transition: clip-path 1100ms var(--ease-in-out); }
+  :root .story-scene[data-shown="true"] .story-media[data-reveal] { clip-path: inset(0 0 0 0); }
+  :root .story-scene .story-media[data-reveal] img { transform: scale(1.14); transition: transform 1600ms var(--ease-out); }
+  :root .story-scene[data-shown="true"] .story-media[data-reveal] img { transform: scale(var(--zoom, 1.04)); }
+  :root .story-scene .story-copy { opacity: 0; transition: opacity 300ms ease; }
+  :root .story-scene[data-active="true"] .story-copy { opacity: 1; transition: opacity 500ms ease 250ms; }
+  :root .story-scene[data-active="false"] .w.w > span { transform: translateY(110%); transition-duration: 300ms; transition-delay: 0ms; }
+  :root .story-scene[data-active="true"] .w.w > span { transform: none; transition-delay: calc(300ms + var(--i, 0) * 45ms); }
+}
+
+
+/* ───── Access check: the screen shown while a sign-in is being authorized ───── */
+.access-screen { animation: access-in 320ms var(--ease-out) both; }
+.access-ring { animation: access-spin 1100ms linear infinite; transform-origin: 50% 50%; }
+.access-line { animation: access-line 1600ms var(--ease-in-out) infinite; }
+@keyframes access-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes access-spin { to { transform: rotate(360deg); } }
+@keyframes access-line { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
+@media (prefers-reduced-motion: reduce) {
+  .access-ring, .access-line { animation: access-pulse 1600ms ease-in-out infinite; }
+  @keyframes access-pulse { 50% { opacity: 0.35; } }
+}
