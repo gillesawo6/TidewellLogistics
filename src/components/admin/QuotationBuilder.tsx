@@ -10,7 +10,7 @@ import type { Quotation } from "@/lib/domain";
 /** Line-item quotation editor. "Fill from rate card" uses the stored business rules; staff can then adjust. */
 export function QuotationBuilder({ id, existing, resend }: { id: string; existing?: Quotation; resend: boolean }) {
   const inTwoWeeks = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);
-  const [currency, setCurrency] = useState(existing?.currency ?? "XAF");
+  const [currency, setCurrency] = useState(existing?.currency ?? "GBP");
   const [lines, setLines] = useState(existing?.lines.map((l) => ({ label: l.label, amount: String(l.amount) })) ?? [{ label: "", amount: "" }]);
   const [validUntil, setValidUntil] = useState(existing?.validUntil ?? inTwoWeeks);
   const [notes, setNotes] = useState(existing?.notes ?? "");
@@ -74,7 +74,7 @@ export function QuotationBuilder({ id, existing, resend }: { id: string; existin
 
           <p className="flex items-baseline justify-between border-t border-line pt-4">
             <span className="font-semibold">Total</span>
-            <span className="t-num text-2xl font-semibold tracking-[-0.03em]">{fmtMoney(total, currency.length === 3 ? currency : "XAF")}</span>
+            <span className="t-num text-2xl font-semibold tracking-[-0.03em]">{fmtMoney(total, currency.length === 3 ? currency : "GBP")}</span>
           </p>
 
           <div className="grid gap-4 sm:grid-cols-2">

@@ -19,7 +19,7 @@ export function RateCardForm({ mode, card, defaultDivisor }: { mode: string; car
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="label" htmlFor={`${mode}-currency`}>Currency</label>
-              <input id={`${mode}-currency`} name="currency" maxLength={3} className="input uppercase" defaultValue={card?.currency ?? "XAF"} />
+              <input id={`${mode}-currency`} name="currency" maxLength={3} className="input uppercase" defaultValue={card?.currency ?? "GBP"} />
             </div>
             {f("perKg", "Rate per chargeable kg")}
             {f("minCharge", "Minimum freight charge")}

@@ -30,8 +30,8 @@ const SCENES: Scene[] = [
     label: "Collection",
     title: "Collected, weighed, checked.",
     body: "We collect from your door or you drop at our warehouse. The cargo is weighed, measured and checked against the booking before any paperwork is filed.",
-    image: "/photos/douala-port.jpg",
-    alt: "Stacked containers and trucks on the quay at the Port of Douala",
+    image: "/photos/felixstowe-port.jpg",
+    alt: "Container cranes over a ship stacked high with containers at the Port of Felixstowe",
     position: "50% 60%",
   },
   {
@@ -54,16 +54,16 @@ const SCENES: Scene[] = [
     label: "Arrival",
     title: "Cleared at the other end.",
     body: "Import customs, duties and release are handled at arrival, so the cargo doesn't sit at the port waiting for a signature.",
-    image: "/photos/kribi-port.jpg",
-    alt: "Aerial view of a deep-water container terminal with cranes over a berthed ship",
+    image: "/photos/southampton-aerial.jpg",
+    alt: "Aerial view of the container stacks and cranes at the Port of Southampton",
     position: "50% 50%",
   },
   {
     label: "Delivery",
     title: "Signed for at the door.",
     body: "Delivered against a signature, with proof of delivery in your portal. Then the shipment closes, and the next one starts from your saved details.",
-    image: "/photos/truck-road.jpg",
-    alt: "A loaded truck on a two-lane road",
+    image: "/photos/container-lorry.jpg",
+    alt: "An articulated lorry carrying a shipping container on an English road",
     position: "55% 55%",
   },
 ];
@@ -112,11 +112,11 @@ export default async function Home() {
           <div className="hero-text">
             <p className="enter enter-1 t-tag flex items-center gap-3 text-white/85">
               <span className="size-1.5 rounded-full bg-[#f0b392]" aria-hidden />
-              {hq ? `${hq.city}, ${hq.country}` : "Central Africa"} — Air · Sea · Road
+              {hq ? `${hq.city}, ${hq.country}` : "United Kingdom"} — Air · Sea · Road
             </p>
             <h1 className="t-mega mt-6 !text-white">
               <span className="line"><span style={{ "--i": 0 } as React.CSSProperties}>Freight between</span></span>
-              <span className="line"><span style={{ "--i": 1 } as React.CSSProperties}>Central Africa</span></span>
+              <span className="line"><span style={{ "--i": 1 } as React.CSSProperties}>the UK</span></span>
               <span className="line"><span style={{ "--i": 2 } as React.CSSProperties}>and the world.</span></span>
             </h1>
           </div>

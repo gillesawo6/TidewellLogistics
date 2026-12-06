@@ -10,3 +10,6 @@ shots
 *.tsbuildinfo
 next-env.d.ts
 public/vendor/
+
+# Portable tools (Java 21 for the Firestore emulator)
+/.tools

@@ -7,7 +7,7 @@ import { getServices } from "@/lib/server/content";
 
 export const metadata: Metadata = {
   title: "Services",
-  description: "Air, sea, road and express freight, customs clearance, warehousing and forwarding, from and to Central Africa.",
+  description: "Air, sea, road and express freight, customs clearance, warehousing and forwarding, into and out of the UK.",
   alternates: { canonical: "/services" },
 };
 

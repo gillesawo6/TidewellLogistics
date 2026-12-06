@@ -254,7 +254,7 @@ const settingsSchema = z.object({
   values: z.array(z.object({ title: z.string().trim().min(1).max(80), body: z.string().trim().max(300) })).max(8),
   emails: z.array(z.object({ label: z.string().trim().min(1).max(60), address: z.string().trim().email() })).max(6),
   phones: z.array(z.object({ label: z.string().trim().min(1).max(60), number: z.string().trim().regex(/^\+?[0-9 ()-]{6,24}$/, "Phone numbers: digits with country code") })).max(6),
-  whatsapp: z.object({ enabled: z.boolean(), number: z.string().trim().regex(/^(\+?[0-9 ]{8,20})?$/, "WhatsApp number: international format, e.g. +237 6…"), message: z.string().trim().max(300) }),
+  whatsapp: z.object({ enabled: z.boolean(), number: z.string().trim().regex(/^(\+?[0-9 ]{8,20})?$/, "WhatsApp number: international format, e.g. +44 7…"), message: z.string().trim().max(300) }),
   offices: z.array(z.object({ name: z.string().trim().min(1).max(80), street: z.string().trim().max(120), city: z.string().trim().max(80), country: z.string().trim().max(80), lat: z.number().nullable().optional(), lng: z.number().nullable().optional() })).max(10),
   hours: z.array(z.object({ days: z.string().trim().min(1).max(60), time: z.string().trim().max(60) })).max(8),
   social: z.array(z.object({ label: z.string().trim().min(1).max(40), url: z.string().trim().url() })).max(8),

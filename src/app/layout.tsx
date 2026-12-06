@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const s = await getSettings();
   return {
     metadataBase: new URL(siteUrl()),
-    title: { default: `${s.companyName} — Air, sea and road freight from Central Africa`, template: `%s · ${s.companyName}` },
+    title: { default: `${s.companyName} — Air, sea and road freight from the UK`, template: `%s · ${s.companyName}` },
     description: s.tagline,
     applicationName: s.companyName,
     openGraph: { type: "website", siteName: s.companyName, images: [{ url: "/photos/hero-terminal.jpg", width: 1920, height: 1280 }] },

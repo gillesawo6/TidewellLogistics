@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 const SOLUTIONS = [
   {
     title: "Importers",
-    body: "Consolidated buying from Europe, China and the Gulf, cleared in Douala and delivered to your warehouse. We check invoices and HS codes before the goods sail, so the duty bill holds no surprises.",
+    body: "Consolidated buying from Europe, China, India and the Gulf, cleared through UK customs and delivered to your warehouse. We check invoices and commodity codes before the goods sail, so the duty and import VAT bill holds no surprises.",
     points: ["Supplier pickup at origin", "Pre-arrival document checks", "Clearance and delivery inland"],
     image: "/photos/sea-vessel-aerial.jpg",
     alt: "A container ship alongside a quay with cranes loading containers",
@@ -22,7 +22,7 @@ const SOLUTIONS = [
   },
   {
     title: "Exporters",
-    body: "Coffee, cocoa, timber and manufactured goods out through the port or the airport, with the export declarations, phytosanitary and origin certificates prepared alongside the booking.",
+    body: "Machinery, parts, food and drink and consumer goods out through the ports and airports, with the export declarations, origin certificates and health certificates prepared alongside the booking.",
     points: ["Container stuffing supervised", "Export documentation", "Carrier booking and bill of lading"],
     image: "/photos/terminal-cranes.jpg",
     alt: "Ship-to-shore cranes working a red container vessel",
@@ -30,8 +30,8 @@ const SOLUTIONS = [
   },
   {
     title: "Distributors",
-    body: "Stock held close to the port, picked to order and trucked across Cameroon and the CEMAC region, with every release recorded against your instruction.",
-    points: ["Warehousing and cross-dock", "Regional trucking", "Monthly stock and shipment reports"],
+    body: "Stock held in the Midlands, picked to order and trucked across the UK and into Europe, with every release recorded against your instruction.",
+    points: ["Warehousing and cross-dock", "UK and EU trucking", "Monthly stock and shipment reports"],
     image: "/photos/warehouse-racks.jpg",
     alt: "Pallet racking and stock in a large warehouse",
     href: "/services/warehousing",
@@ -40,8 +40,8 @@ const SOLUTIONS = [
     title: "Families and individuals",
     body: "Household goods, vehicles and parcels sent home or brought back, priced by the box or the container, with door delivery at the other end.",
     points: ["Shared container space", "Vehicle shipping", "Door delivery"],
-    image: "/photos/road-freight.jpg",
-    alt: "A truck carrying a container along a highway",
+    image: "/photos/lorry-a14.jpg",
+    alt: "Container lorries on the A14 dual carriageway towards Felixstowe",
     href: "/quote",
   },
 ];

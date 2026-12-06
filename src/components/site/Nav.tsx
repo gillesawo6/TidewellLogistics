@@ -158,7 +158,7 @@ export function Nav({ companyName, services, signedIn, isStaff }: { companyName:
                       </div>
                     ))}
                     <Link href="/solutions" className="group relative isolate flex min-h-full flex-col justify-end overflow-hidden rounded-[18px] bg-night p-5 text-white">
-                      <Image src="/photos/douala-port.jpg" alt="" fill sizes="240px" className="-z-10 object-cover opacity-80 transition-transform duration-700 ease-[var(--ease-out)] group-hover:scale-[1.04]" />
+                      <Image src="/photos/felixstowe-port.jpg" alt="" fill sizes="240px" className="-z-10 object-cover opacity-80 transition-transform duration-700 ease-[var(--ease-out)] group-hover:scale-[1.04]" />
                       <span aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,rgb(11_18_32/0.9),rgb(11_18_32/0.15)_70%)]" />
                       <span className="t-tag text-white/75">Regular volume</span>
                       <span className="mt-2 text-lg font-semibold leading-tight tracking-[-0.02em]">Shipping solutions for importers, exporters and projects</span>

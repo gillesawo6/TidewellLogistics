@@ -38,7 +38,7 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
           <section className="card space-y-5 p-6">
             <h2 className="font-semibold">Contact</h2>
             <Repeater label="Email addresses" items={s.emails} onChange={(v) => set("emails", v)} blank={{ label: "", address: "" }} max={6} fields={[{ key: "label", label: "Label" }, { key: "address", label: "Email", type: "email" }]} />
-            <Repeater label="Phone numbers" items={s.phones} onChange={(v) => set("phones", v)} blank={{ label: "", number: "" }} max={6} fields={[{ key: "label", label: "Label" }, { key: "number", label: "Number with country code", placeholder: "+237 …" }]} />
+            <Repeater label="Phone numbers" items={s.phones} onChange={(v) => set("phones", v)} blank={{ label: "", number: "" }} max={6} fields={[{ key: "label", label: "Label" }, { key: "number", label: "Number with country code", placeholder: "+44 …" }]} />
             <Repeater label="Offices" items={s.offices} onChange={(v) => set("offices", v)} blank={{ name: "", street: "", city: "", country: "", lat: null, lng: null }} fields={[{ key: "name", label: "Name" }, { key: "street", label: "Street or district" }, { key: "city", label: "City" }, { key: "country", label: "Country" }, { key: "lat", label: "Latitude", type: "number" }, { key: "lng", label: "Longitude", type: "number" }]} />
             <Repeater label="Opening hours" items={s.hours} onChange={(v) => set("hours", v)} blank={{ days: "", time: "" }} max={8} fields={[{ key: "days", label: "Days" }, { key: "time", label: "Hours" }]} />
             <Repeater label="Social links" items={s.social} onChange={(v) => set("social", v)} blank={{ label: "", url: "" }} max={8} fields={[{ key: "label", label: "Network" }, { key: "url", label: "URL", type: "url" }]} />
@@ -54,7 +54,7 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
             <div className="grid gap-4 md:grid-cols-2">
               <div>
                 <label className="label" htmlFor="s-wa">WhatsApp Business number</label>
-                <input id="s-wa" className="input t-num" placeholder="+237 6XX XXX XXX" value={s.whatsapp.number} onChange={(e) => set("whatsapp", { ...s.whatsapp, number: e.target.value })} />
+                <input id="s-wa" className="input t-num" placeholder="+44 7XXX XXXXXX" value={s.whatsapp.number} onChange={(e) => set("whatsapp", { ...s.whatsapp, number: e.target.value })} />
                 <p className="hint">International format with country code. The link becomes wa.me/&lt;digits&gt;.</p>
               </div>
               <div>

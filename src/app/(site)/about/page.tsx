@@ -87,7 +87,7 @@ export default async function AboutPage() {
             <Link href="/contact" className="btn btn-glass mt-10">Contact and opening hours</Link>
           </div>
           <div className="photo-frame aspect-[4/3] !rounded-[6px]" data-reveal="clip">
-            <Photo src="/photos/cargo-handling.jpg" alt="Cartons lifted by crane from a ship onto the quay" sizes="(max-width: 1024px) 100vw, 50vw" />
+            <Photo src="/photos/rail-terminal.jpg" alt="A gantry crane over stacked containers at the Freightliner rail terminal in Birmingham" sizes="(max-width: 1024px) 100vw, 50vw" />
           </div>
         </div>
       </section>

@@ -18,7 +18,7 @@ Every business rule is enforced on the server. Browsers talk to Firestore for on
 In the [Firebase console](https://console.firebase.google.com/) for project `logistics-d3158`:
 
 1. **Authentication → Sign-in method:** enable **Email/Password** and **Google** (details in section 4).
-2. **Firestore Database:** create a database in production mode. Pick the region closest to your customers; it can't be changed later.
+2. **Firestore Database:** create a database in production mode. Pick a UK or European region (for example `europe-west2`, London); it can't be changed later.
 3. **Storage** (for uploaded documents): enable it. New projects may need the Blaze plan for this. If you'd rather not, set `STORAGE_DRIVER=local` and files go to `./storage` on the server's disk. That suits a single server only.
 4. **Project settings → Service accounts → Generate new private key.** Save the file as `service-account.json` in the project root. It's git-ignored; never commit it or send it to anyone.
 5. Deploy the security rules (section 4, step 7, also shows how to paste them in the console instead):
@@ -67,7 +67,7 @@ npm run db:seed
 
 The seed never overwrites content that already exists. Without it, the site shows built-in defaults until staff save their own in **Admin → Website content**.
 
-Other scripts: `npm run typecheck`, `npm run build`, `npm start`, and `node scripts/test-staff-access.ts` (checks of the access decision).
+Other scripts: `npm run typecheck`, `npm run build`, `npm start`, `npm run test:access` (the access decision) and `npm run test:rules` (the security rules, in the emulator).
 
 ## 4. Staff sign-in and access
 
@@ -172,7 +172,8 @@ Run these against your project after the console steps. Use a second browser pro
 - [ ] Forgot password → the same message whether or not the account exists. The email arrives and the link returns to `/login`.
 - [ ] A staff member, not the owner, can't open Staff access. In Firestore → Rules → **Rules Playground**, simulate an `update` of `authorized_users/<their UID>` signed in as them: it's denied. Simulate a `get` of someone else's record: it's denied too.
 - [ ] Link Google from **My sign-in methods**. Then sign in each way and check that the account reference (UID) is the same.
-- [ ] `node scripts/test-staff-access.ts` prints "16 checks passed".
+- [ ] `npm run test:access` prints "16 checks passed".
+- [ ] `npm run test:rules` prints "41 passed, 0 failed". It runs `firestore.rules` in the local emulator, offline, against a `demo-` project. It needs Java 21+; a portable JDK unzipped into `.tools/jdk-*` (git-ignored) is picked up automatically.
 
 ### Limitations of a client-side-only setup
 
@@ -247,7 +248,8 @@ Replace these placeholders in **Admin → Website content**:
 - [ ] **Company name.** "Tidewell Logistics" is a working name.
 - [ ] **Contact emails** use `.example` addresses. Set real ones, and set **"Send admin notifications to"** so staff alerts reach a real inbox.
 - [ ] **Phone numbers and WhatsApp:** none are set. The WhatsApp button stays hidden until a number is added.
-- [ ] **Office and hours.** The Douala office (Bonanjo) and its opening hours are assumptions.
+- [ ] **Office and hours.** The Birmingham office district (Digbeth) and the opening hours are assumptions.
+- [ ] **Currency.** New rate cards and quotations default to GBP; any rate cards already saved keep their own currency.
 - [ ] **Photographs and the hero film** are stand-ins from Wikimedia Commons, credited on /credits. Swap in your own in `public/photos/` and `public/video/` (a 10–15 s silent loop, WebM + MP4, about 1.5 MB, plus a poster JPG) and update `src/lib/photo-credits.json`.
 - [ ] **Legal pages** are drafts. Have them reviewed.
 - [ ] **Rate cards** start empty. Set them in **Admin → Rate cards** before using estimates.

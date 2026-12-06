@@ -84,7 +84,7 @@ export function RouteMap({
         const m = new ml.Map({
           container: box.current,
           style: STYLE,
-          center: [12, 6],
+          center: [-2, 42],
           zoom: 2.2,
           attributionControl: { compact: true },
           cooperativeGestures: true,

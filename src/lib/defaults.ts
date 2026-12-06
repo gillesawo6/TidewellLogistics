@@ -7,13 +7,13 @@ import type { LegalPage, Service, SiteSettings } from "./domain";
  */
 export const DEFAULT_SETTINGS: SiteSettings = {
   companyName: "Tidewell Logistics",
-  tagline: "Freight, customs and delivery between Central Africa and the world.",
+  tagline: "Freight, customs and delivery between the UK and the world.",
   intro:
     "Tidewell moves cargo by air, sea and road for importers, exporters and families who need it to arrive whole and on time. One team books the space, clears the paperwork and stays on the shipment until it is signed for.",
   mission:
-    "Make international shipping from and to Central Africa as clear as sending a letter: a price you can read, a date you can plan around and a person who answers.",
+    "Make international shipping into and out of the UK as clear as posting a letter: a price you can read, a date you can plan around and a person who answers.",
   vision:
-    "A region where a manufacturer in Douala ships to Rotterdam, Lagos or Shanghai with the same confidence as one in Hamburg.",
+    "A country where a small manufacturer in the Midlands ships to Rotterdam, Chicago or Shanghai with the same confidence as a multinational.",
   values: [
     { title: "Say the real date", body: "We quote transit times we can hold and tell you the moment one slips, with the reason." },
     { title: "Paperwork done right", body: "Customs entries, invoices and certificates checked before cargo moves, not after it stops." },
@@ -26,7 +26,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   ],
   phones: [],
   whatsapp: { enabled: false, number: "", message: "Hello, I would like to enquire about your logistics services." },
-  offices: [{ name: "Head office", street: "Bonanjo", city: "Douala", country: "Cameroon", lat: 4.0436, lng: 9.6893 }],
+  offices: [{ name: "Head office", street: "Digbeth", city: "Birmingham", country: "United Kingdom", lat: 52.4755, lng: -1.884 }],
   hours: [
     { days: "Monday to Friday", time: "08:00 – 18:00" },
     { days: "Saturday", time: "09:00 – 13:00" },
@@ -57,7 +57,7 @@ export const DEFAULT_SERVICES: Service[] = [
   {
     slug: "sea-freight",
     title: "Sea freight",
-    summary: "Full and shared containers through the main ports of West and Central Africa.",
+    summary: "Full and shared containers through Felixstowe, Southampton, London Gateway and the other main UK ports.",
     body:
       "Full container loads for volume, shared containers when a full box is too much. We book with carriers, arrange haulage to and from the terminal, and track the vessel until the container is released at destination.",
     benefits: ["FCL and LCL options on one quotation", "Haulage to and from the terminal", "Release and demurrage dates watched for you"],
@@ -71,13 +71,13 @@ export const DEFAULT_SERVICES: Service[] = [
   {
     slug: "road-freight",
     title: "Road freight",
-    summary: "Full and part loads across Cameroon and the CEMAC corridors.",
+    summary: "Full and part loads across the UK and to and from Europe.",
     body:
-      "Trucks for full and part loads between ports, cities and neighbouring countries. We plan the route, arrange the transit documents for cross-border legs and report each checkpoint passed.",
-    benefits: ["Full truck and part loads", "Cross-border transit documents prepared", "Road route shown on the map from real routing data"],
-    process: ["Tell us the load and the dates", "Truck and route confirmed", "Loading and departure", "Border and checkpoint updates", "Delivery and signed receipt"],
-    image: P + "road-freight.jpg",
-    imageAlt: "A truck carrying an orange shipping container on a two-lane highway",
+      "Trucks for full and part loads between ports, distribution centres and cities across the UK, and to and from Europe by ferry and the Channel Tunnel. We plan the route, prepare the customs and transit documents for cross-border legs and report each stage.",
+    benefits: ["Full truck and part loads", "Customs and transit documents for EU legs prepared", "Road route shown on the map from real routing data"],
+    process: ["Tell us the load and the dates", "Truck and route confirmed", "Loading and departure", "Port, border and checkpoint updates", "Delivery and signed receipt"],
+    image: P + "lorry-a14.jpg",
+    imageAlt: "Container lorries on the A14 dual carriageway towards Felixstowe",
     mode: "road",
     order: 3,
     published: true,
@@ -90,8 +90,8 @@ export const DEFAULT_SERVICES: Service[] = [
       "For documents, samples and parcels that must arrive on a date. We collect, route on the fastest available service and deliver against a signature.",
     benefits: ["Collection from your door", "Signature on delivery", "Status updates by email at every step"],
     process: ["Book online or request a quote", "Collection", "Fast routing", "Delivery against signature"],
-    image: P + "cargo-handling.jpg",
-    imageAlt: "Cartons being lowered by crane onto a quay while a forklift waits to take them",
+    image: P + "rail-terminal.jpg",
+    imageAlt: "A gantry crane over stacked containers at the Freightliner rail terminal in Birmingham",
     mode: "express",
     order: 4,
     published: true,
@@ -101,8 +101,8 @@ export const DEFAULT_SERVICES: Service[] = [
     title: "Customs clearance",
     summary: "Import and export declarations prepared, lodged and followed through.",
     body:
-      "We prepare and lodge declarations, check invoices, packing lists and certificates of origin against the goods, and follow the entry until release. Duties and taxes are passed through at cost with the official receipts.",
-    benefits: ["Documents checked before arrival", "Duties passed through at cost with receipts", "Release status visible in your portal"],
+      "We prepare and lodge UK import and export declarations with HMRC, check invoices, packing lists, commodity codes and certificates of origin against the goods, and follow the entry until release. Duty and import VAT are passed through at cost with the official statements.",
+    benefits: ["Documents checked before arrival", "Duty and import VAT passed through at cost", "Release status sent to you by email"],
     process: ["Send commercial documents", "We check classification and values", "Declaration lodged", "Inspection if selected", "Release and handover"],
     image: P + "terminal-cranes.jpg",
     imageAlt: "Ship-to-shore cranes over a container vessel at a river terminal",
@@ -113,7 +113,7 @@ export const DEFAULT_SERVICES: Service[] = [
   {
     slug: "warehousing",
     title: "Warehousing",
-    summary: "Storage, cross-docking and order preparation close to the port.",
+    summary: "Storage, cross-docking and order preparation in the Midlands, at the centre of the UK road network.",
     body:
       "Short- and long-term storage on racking, cross-docking for onward trucks, and pick-and-pack for distributors. Stock is received against your documents and released on your instruction.",
     benefits: ["Racked and floor storage", "Cross-dock for onward delivery", "Receipts and releases recorded per order"],
@@ -143,9 +143,9 @@ export const DEFAULT_SERVICES: Service[] = [
     title: "Business logistics",
     summary: "Regular lanes, account pricing and reporting for companies that ship every week.",
     body:
-      "For companies with recurring volume: agreed lanes, account rate cards, consolidated invoicing and a portal where your team sees every shipment and document in one place.",
-    benefits: ["Account rate cards", "Team access to the portal", "Monthly shipment reports"],
-    process: ["Review your lanes and volumes", "Agree rate cards and service levels", "Onboard your team to the portal", "Ship, track and review monthly"],
+      "For companies with recurring volume: agreed lanes, account rate cards, consolidated invoicing and a monthly report of every shipment and its documents.",
+    benefits: ["Account rate cards", "A named account coordinator", "Monthly shipment reports"],
+    process: ["Review your lanes and volumes", "Agree rate cards and service levels", "Agree who books and who receives updates", "Ship, track and review monthly"],
     image: P + "warehouse-automated.jpg",
     imageAlt: "Stacked cartons on a pallet moving along a roller conveyor in an automated warehouse",
     mode: null,
@@ -159,12 +159,12 @@ export const DEFAULT_LEGAL: LegalPage[] = [
     slug: "privacy",
     title: "Privacy policy",
     body:
-      "## What we collect\nWe collect the details you give us to quote, book and deliver shipments: your name, email, phone number, company, addresses and cargo details, and any documents you upload.\n\n## Why we use it\nTo prepare quotations, carry out shipments, clear customs, send you updates you have asked for and meet our legal obligations.\n\n## Who we share it with\nCarriers, customs authorities and agents who handle your shipment, only as far as each needs to do their part.\n\n## How long we keep it\nShipment records are kept for as long as tax and customs law requires. Account data is deleted on request when no legal hold applies.\n\n## Your rights\nYou can ask to see, correct or delete your data by writing to the address on our contact page.\n\n*This text is a starting draft. Have it reviewed against the law that applies to your business before publishing.*",
+      "## What we collect\nWe collect the details you give us to quote, book and deliver shipments: your name, email, phone number, company, addresses and cargo details, and any documents you upload.\n\n## Why we use it\nTo prepare quotations, carry out shipments, clear customs, send you updates you have asked for and meet our legal obligations.\n\n## Who we share it with\nCarriers, customs authorities and agents who handle your shipment, only as far as each needs to do their part.\n\n## How long we keep it\nShipment records are kept for as long as tax and customs law requires. Contact details are deleted on request when no legal hold applies.\n\n## Your rights\nUnder the UK GDPR and the Data Protection Act 2018 you can ask to see, correct or delete your data, or object to how we use it, by writing to the address on our contact page. If you are unhappy with our answer you can complain to the Information Commissioner's Office (ico.org.uk).\n\n*This text is a starting draft. Have it reviewed against UK data protection law before publishing.*",
   },
   {
     slug: "terms",
     title: "Terms and conditions",
     body:
-      "## Quotations\nQuotations are valid until the date shown on them and are based on the cargo details provided. Different weights, dimensions or cargo may change the price.\n\n## Bookings\nA booking is confirmed when a quotation is accepted and a shipment reference is issued.\n\n## Customs\nDuties, taxes and inspection charges set by authorities are payable by the party named on the quotation.\n\n## Liability\nOur liability for loss or damage follows the international convention that applies to the mode of transport, unless cargo insurance was purchased.\n\n*This text is a starting draft. Have it reviewed by counsel before publishing.*",
+      "## Quotations\nQuotations are valid until the date shown on them and are based on the cargo details provided. Different weights, dimensions or cargo may change the price.\n\n## Bookings\nA booking is confirmed when a quotation is accepted and a shipment reference is issued.\n\n## Customs\nDuties, taxes and inspection charges set by authorities are payable by the party named on the quotation.\n\n## Liability\nOur liability for loss or damage follows the convention that applies to the mode of transport (for example CMR for international road, the Montreal Convention for air and the Hague-Visby Rules for sea), unless cargo insurance was purchased.\n\n## Prices and VAT\nPrices are in pounds sterling unless the quotation says otherwise. VAT is added where it applies.\n\n## Governing law\nThese terms are governed by the law of England and Wales.\n\n*This text is a starting draft. Have it reviewed by a UK solicitor before publishing.*",
   },
 ];

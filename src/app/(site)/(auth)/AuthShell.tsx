@@ -41,7 +41,7 @@ export function AuthSplit({
         <div className="mx-auto w-full max-w-[440px] lg:mx-0">
           {/* Phones: a slim band of the same photograph, with the panel's eyebrow on it. */}
           <div className="relative mb-7 aspect-[16/6] overflow-hidden rounded-[16px] bg-night lg:hidden">
-            <Photo src={panel.photo} alt="" decorative fill priority sizes="100vw" position={panel.position} />
+            <Photo src={panel.photo} alt="" decorative fill priority sizes="440px" position={panel.position} />
             <div aria-hidden className="absolute inset-0 bg-[linear-gradient(0deg,rgb(11_18_32/0.75),rgb(11_18_32/0.05)_70%)]" />
             <p className="t-tag absolute bottom-3.5 left-4 text-[0.7rem] text-white/90">{panel.eyebrow}</p>
           </div>

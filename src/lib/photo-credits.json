@@ -60,16 +60,6 @@
   "height": 962
  },
  {
-  "slug": "road-freight",
-  "title": "",
-  "by": "VickyOmondi",
-  "licence": "CC0",
-  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-  "page": "https://commons.wikimedia.org/wiki/File:Heavy_load_truck_along_Mai-Mahiu_road.jpg",
-  "width": 1280,
-  "height": 853
- },
- {
   "slug": "warehouse-racks",
   "title": "",
   "by": "Axisadman",
@@ -88,26 +78,6 @@
   "page": "https://commons.wikimedia.org/wiki/File:Palet_en_almacen_automatico.jpg",
   "width": 1280,
   "height": 1008
- },
- {
-  "slug": "cargo-handling",
-  "title": "",
-  "by": "Happiraphael",
-  "licence": "CC BY-SA 4.0",
-  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Transport_au_port_de_Douala.jpg",
-  "width": 1280,
-  "height": 859
- },
- {
-  "slug": "douala-port",
-  "title": "",
-  "by": "Alessandro Aceri",
-  "licence": "CC BY-SA 3.0",
-  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Port_autonome_de_Douala_01.JPG",
-  "width": 1920,
-  "height": 1440
  },
  {
   "slug": "air-pallet-loading",
@@ -130,26 +100,6 @@
   "height": 878
  },
  {
-  "slug": "kribi-port",
-  "title": "",
-  "by": "BACHELOR45",
-  "licence": "CC BY 4.0",
-  "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Port_autonome_de_Kribi.jpg",
-  "width": 1920,
-  "height": 1080
- },
- {
-  "slug": "truck-road",
-  "title": "",
-  "by": "Amuzujoe",
-  "licence": "CC BY-SA 4.0",
-  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Trailer_Truck_7.jpg",
-  "width": 1920,
-  "height": 1282
- },
- {
   "slug": "terminal-night",
   "title": "",
   "by": "PaSt Photo",
@@ -158,5 +108,55 @@
   "page": "https://commons.wikimedia.org/wiki/File:MSC_Paris_-_berthing_at_BCT_Gdynia,_Timelapse..webm",
   "width": 1280,
   "height": 720
+ },
+ {
+  "slug": "felixstowe-port",
+  "title": "",
+  "by": "Colin Smith",
+  "licence": "CC BY-SA 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Felixstowe_-_Container_Port_-_geograph.org.uk_-_6641400.jpg",
+  "width": 1920,
+  "height": 1440
+ },
+ {
+  "slug": "southampton-aerial",
+  "title": "",
+  "by": "Tim Sheerman-Chase",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Container_Port,_DP_World_Southampton_1.jpg",
+  "width": 1920,
+  "height": 1280
+ },
+ {
+  "slug": "rail-terminal",
+  "title": "",
+  "by": "NotFromUtrecht",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Freightliner_overhead_crane.jpg",
+  "width": 1920,
+  "height": 1286
+ },
+ {
+  "slug": "container-lorry",
+  "title": "",
+  "by": "Bob Harvey",
+  "licence": "CC BY-SA 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%22Maritime%22_Lorry_-_geograph.org.uk_-_5922021.jpg",
+  "width": 1920,
+  "height": 1278
+ },
+ {
+  "slug": "lorry-a14",
+  "title": "",
+  "by": "Hugh Venables",
+  "licence": "CC BY-SA 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Lorries_on_A14_-_geograph.org.uk_-_8197526.jpg",
+  "width": 1920,
+  "height": 1120
  }
 ]

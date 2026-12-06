@@ -6,7 +6,7 @@ import { getSettings } from "@/lib/server/content";
 import { TEMPLATES, type TemplateName } from "@/lib/email/templates";
 import { siteUrl } from "@/lib/site";
 
-const SAMPLE = { name: "Recipient name", reference: "QT-2026-000001", route: "Douala, Cameroon → Lagos, Nigeria", mode: "Sea freight", cargo: "4 × machine parts, 820 kg", link: "#", id: "preview", company: "Company", contact: "email · phone", total: "1 000 000 XAF", validUntil: "1 Jan 2027", decision: "accepted", trackingNumber: "TW00000000000", statusLabel: "In transit", title: "Departed origin port", description: "", location: "Douala, Cameroon", destination: "Lagos, Nigeria", eta: "15 Jan 2027", category: "Quotes and pricing", message: "Message text", email: "person@example.com", phone: "" };
+const SAMPLE = { name: "Recipient name", reference: "QT-2026-000001", route: "Birmingham, United Kingdom → Rotterdam, Netherlands", mode: "Sea freight", cargo: "4 × machine parts, 820 kg", link: "#", id: "preview", company: "Company", contact: "email · phone", total: "£2,480.00", validUntil: "1 Jan 2027", decision: "accepted", trackingNumber: "TW00000000000", statusLabel: "In transit", title: "Departed origin port", description: "", location: "Douala, Cameroon", destination: "Lagos, Nigeria", eta: "15 Jan 2027", category: "Quotes and pricing", message: "Message text", email: "person@example.com", phone: "" };
 
 export default async function Preview({ params }: { params: Promise<{ template: string }> }) {
   await requireStaffPage("emails.view");

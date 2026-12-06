@@ -16,9 +16,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       title="Staff sign-in"
       lead="For Tidewell staff. Sign in with Google or with your work email."
       panel={{
-        photo: "/photos/douala-port.jpg",
-        alt: "Stacked containers and trucks on the quay at the Port of Douala",
-        position: "50% 60%",
+        photo: "/photos/felixstowe-port.jpg",
+        alt: "Container cranes over a ship stacked high with containers at the Port of Felixstowe",
+        position: "40% 50%",
         eyebrow: "Behind every booking",
         statement: "Quotes, shipments and the paperwork between them.",
         points: ["Price and send quotations from the rate cards", "Post milestones and documents to each shipment", "Answer messages and follow every email sent", "Keep services and site content up to date"],
