@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Pause, Play } from "lucide-react";
 import { Photo } from "@/components/ui/Photo";
 
 /**
@@ -9,7 +8,8 @@ import { Photo } from "@/components/ui/Photo";
  *
  * - The poster is a normal priority image, so the first paint never waits on video.
  * - The film only loads when it is worth it: not with reduced motion, Save-Data or a 2G connection.
- * - It pauses off screen and has a visible pause control (moving content longer than 5 s, WCAG 2.2.2).
+ * - It pauses off screen. There is no on-screen pause button (removed at the client's request); visitors who
+ *   ask their system for reduced motion get the still poster instead of the film.
  * - On scroll the film drifts slower than the page and the headline lifts away: transform and opacity only.
  */
 export function HeroFilm({ poster, alt, webm, mp4 }: { poster: string; alt: string; webm: string; mp4: string }) {
@@ -17,7 +17,6 @@ export function HeroFilm({ poster, alt, webm, mp4 }: { poster: string; alt: stri
   const video = useRef<HTMLVideoElement>(null);
   const [enabled, setEnabled] = useState(false);
   const [playing, setPlaying] = useState(false);
-  const userPaused = useRef(false);
 
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -26,13 +25,13 @@ export function HeroFilm({ poster, alt, webm, mp4 }: { poster: string; alt: stri
     if (!reduce && !slow) setEnabled(true);
   }, []);
 
-  // Play while on screen, unless the visitor paused it.
+  // Play while on screen.
   useEffect(() => {
     const v = video.current;
     if (!enabled || !v) return;
     const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !userPaused.current) v.play().catch(() => {});
-      else if (!e.isIntersecting) v.pause();
+      if (e.isIntersecting) v.play().catch(() => {});
+      else v.pause();
     });
     io.observe(v);
     return () => io.disconnect();
@@ -69,18 +68,6 @@ export function HeroFilm({ poster, alt, webm, mp4 }: { poster: string; alt: stri
     };
   }, []);
 
-  function toggle() {
-    const v = video.current;
-    if (!v) return;
-    if (v.paused) {
-      userPaused.current = false;
-      v.play().catch(() => {});
-    } else {
-      userPaused.current = true;
-      v.pause();
-    }
-  }
-
   return (
     <>
       <div ref={media} aria-hidden className="hero-media layer absolute inset-0 origin-bottom will-change-transform">
@@ -104,16 +91,6 @@ export function HeroFilm({ poster, alt, webm, mp4 }: { poster: string; alt: stri
           </video>
         )}
       </div>
-      {enabled && (
-        <button
-          type="button"
-          onClick={toggle}
-          aria-label={playing ? "Pause background film" : "Play background film"}
-          className="btn-glass absolute right-[max(var(--gutter),calc((100vw-1200px)/2))] top-4 z-[2] grid size-11 place-items-center rounded-full transition-transform active:scale-95 lg:top-[104px]"
-        >
-          {playing ? <Pause aria-hidden className="size-4" /> : <Play aria-hidden className="size-4" />}
-        </button>
-      )}
     </>
   );
 }
