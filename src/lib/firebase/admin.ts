@@ -26,7 +26,9 @@ function loadServiceAccount(): ServiceAccount | null {
   if (b64) return JSON.parse(Buffer.from(b64, "base64").toString("utf8"));
   const p = process.env.FIREBASE_SERVICE_ACCOUNT_PATH?.trim();
   if (p) {
-    const abs = path.resolve(process.cwd(), p);
+    // Local development only (on Vercel use FIREBASE_SERVICE_ACCOUNT_BASE64). The ignore comment stops the
+    // bundler from copying the whole project into the server bundle to make this dynamic path readable.
+    const abs = path.resolve(/*turbopackIgnore: true*/ process.cwd(), p);
     if (fs.existsSync(abs)) return JSON.parse(fs.readFileSync(abs, "utf8"));
   }
   return null;

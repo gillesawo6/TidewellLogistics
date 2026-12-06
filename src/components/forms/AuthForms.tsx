@@ -8,7 +8,7 @@ import {
   GoogleAuthProvider, linkWithCredential, onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signOut,
   type AuthCredential, type User,
 } from "firebase/auth";
-import { clientAuth } from "@/lib/firebase/client";
+import { clientAuth, firebaseWebConfigured } from "@/lib/firebase/client";
 import { AccessScreen } from "@/components/auth/AccessScreen";
 import { safeNext, signOutEverywhere, verifyAccess } from "@/components/auth/access";
 import { Field } from "./Field";
@@ -77,7 +77,21 @@ type Phase = "init" | "form" | "verifying" | "error";
  * state: own authorization record (Firestore SDK, under security rules), then the server session. Nothing
  * else shows until it ends: the admin, the refusal page, or this form again with a reason.
  */
-export function LoginForm({ next, notice }: { next?: string; notice?: string }) {
+/** Shown instead of a form when the build has no Firebase web config, rather than crashing the page. */
+function SignInNotSetUp() {
+  return (
+    <Banner tone="err">
+      Sign-in isn&rsquo;t set up on this site yet: the Firebase web settings are missing from this build. If you run the site, add the
+      NEXT_PUBLIC_FIREBASE_* variables to the host (README, section 2) and deploy again.
+    </Banner>
+  );
+}
+
+export function LoginForm(props: { next?: string; notice?: string }) {
+  return firebaseWebConfigured ? <LoginFormInner {...props} /> : <SignInNotSetUp />;
+}
+
+function LoginFormInner({ next, notice }: { next?: string; notice?: string }) {
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>("init");
   const [email, setEmail] = useState("");
@@ -255,6 +269,10 @@ export function LoginForm({ next, notice }: { next?: string; notice?: string }) 
 
 /** Uses Firebase's own reset email. The answer is the same whether or not the address has an account. */
 export function ForgotForm() {
+  return firebaseWebConfigured ? <ForgotFormInner /> : <SignInNotSetUp />;
+}
+
+function ForgotFormInner() {
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "busy" | "sent">("idle");
   const [error, setError] = useState<string | null>(null);

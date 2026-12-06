@@ -48,6 +48,21 @@ Copy `.env.example` to `.env.local` and fill it in. `.env.local` already holds t
 
 Secrets never use the `NEXT_PUBLIC_` prefix, so they never reach the browser.
 
+### On Vercel
+
+`.env.local` and `service-account.json` are never uploaded, so set the variables in **Vercel → your project → Settings → Environment Variables** (Production, and Preview if you use it), then **redeploy**. `NEXT_PUBLIC_*` values are built into the pages, so a change needs a new deployment.
+
+- All six `NEXT_PUBLIC_FIREBASE_*` values: copy them from `.env.local`. Without them the sign-in pages say "Sign-in isn't set up on this site yet".
+- `NEXT_PUBLIC_SITE_URL`: your Vercel or real domain, e.g. `https://yourdomain.com`.
+- `FIREBASE_SERVICE_ACCOUNT_BASE64`: the service account file as one base64 line (not `_PATH`). Without it the site shows built-in content, but quotes, tracking, contact messages and staff sign-in can't reach the database. Make the line in PowerShell, from the project folder:
+  ```powershell
+  [Convert]::ToBase64String([IO.File]::ReadAllBytes("service-account.json")) | Set-Clipboard
+  ```
+- `EMAIL_PROVIDER` (`resend` or `smtp`) with its keys, and `EMAIL_FROM`. `file` is refused in production.
+- `CRON_SECRET`, and `STORAGE_DRIVER=firebase` (Vercel has no lasting disk, so `local` won't keep files).
+
+Then add the Vercel domain under Firebase **Authentication → Settings → Authorized domains** (section 4, step 6), or Google sign-in is refused there.
+
 ## 3. Run
 
 ```powershell

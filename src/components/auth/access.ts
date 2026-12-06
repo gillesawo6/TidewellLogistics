@@ -2,7 +2,7 @@
 
 import { doc, getDoc } from "firebase/firestore";
 import { signOut, type User } from "firebase/auth";
-import { clientAuth, clientDb } from "@/lib/firebase/client";
+import { clientAuth, clientDb, firebaseWebConfigured } from "@/lib/firebase/client";
 import { AUTHZ_COLLECTION, evaluateAccess, publicOutcome, type AuthorizedUser } from "@/lib/staff-access";
 import type { Role } from "@/lib/rbac";
 
@@ -63,7 +63,7 @@ export async function verifyAccess(user: User): Promise<AccessResult> {
 /** Ends both the server session and the Firebase session in this browser. */
 export async function signOutEverywhere() {
   await fetch("/api/auth/session", { method: "DELETE" }).catch(() => {});
-  await signOut(clientAuth).catch(() => {});
+  if (firebaseWebConfigured) await signOut(clientAuth).catch(() => {});
 }
 
 /** Only same-site paths are followed after sign-in. */

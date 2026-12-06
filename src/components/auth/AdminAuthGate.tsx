@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { onAuthStateChanged } from "firebase/auth";
 import { doc, onSnapshot } from "firebase/firestore";
 import { WifiOff } from "lucide-react";
-import { clientAuth, clientDb } from "@/lib/firebase/client";
+import { clientAuth, clientDb, firebaseWebConfigured } from "@/lib/firebase/client";
 import { AUTHZ_COLLECTION, evaluateAccess, publicOutcome, type AuthorizedUser } from "@/lib/staff-access";
 import { AccessScreen } from "./AccessScreen";
 import { currentProvider, signOutEverywhere } from "./access";
@@ -46,6 +46,11 @@ export function AdminAuthGate({ serverUid, children }: { serverUid: string; chil
       router.replace(to);
     };
 
+    if (!firebaseWebConfigured) {
+      // No Firebase in the browser: the admin can't be confirmed, so it stays hidden behind the error screen.
+      setState("error");
+      return;
+    }
     const unauth = onAuthStateChanged(clientAuth, async (user) => {
       unwatch?.();
       unwatch = null;

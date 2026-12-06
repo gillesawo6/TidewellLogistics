@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { Check, Copy, Lock, ShieldOff, WifiOff } from "lucide-react";
-import { clientAuth } from "@/lib/firebase/client";
+import { clientAuth, firebaseWebConfigured } from "@/lib/firebase/client";
 import { AuthUtility } from "@/app/(site)/(auth)/AuthShell";
 import { safeNext, signOutEverywhere } from "./access";
 
@@ -41,6 +41,7 @@ export function AccessDenied({ reason, next }: { reason: keyof typeof COPY; next
 
   useEffect(() => {
     if (reason !== "error") fetch("/api/auth/session", { method: "DELETE" }).catch(() => {});
+    if (!firebaseWebConfigured) return;
     return onAuthStateChanged(clientAuth, setUser);
   }, [reason]);
 
