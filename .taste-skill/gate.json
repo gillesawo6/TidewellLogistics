@@ -6,47 +6,6 @@
  "status": "open",
  "history": [
   {
-   "at": "2026-12-06T18:57:46.778Z",
-   "mode": "manual",
-   "status": "fail",
-   "fails": 67,
-   "round": 1,
-   "reused": false,
-   "stopHookActive": false
-  },
-  {
-   "at": "2026-12-06T19:15:19.981Z",
-   "mode": "hook",
-   "host": "claude",
-   "status": "fail",
-   "fails": 13,
-   "round": 2,
-   "reused": false,
-   "stopHookActive": false,
-   "decision": "block",
-   "reason": "round 2 of 3: 13 FAILs remain:"
-  },
-  {
-   "at": "2026-12-06T19:30:50.534Z",
-   "mode": "hook",
-   "host": "claude",
-   "status": "open",
-   "fails": 4,
-   "round": 3,
-   "reused": false,
-   "stopHookActive": true,
-   "decision": "block",
-   "reason": "rounds used up (3 of 3), 4 FAILs open:"
-  },
-  {
-   "at": "2026-12-06T19:31:01.457Z",
-   "mode": "hook",
-   "host": "claude",
-   "decision": "allow",
-   "reason": "no build is active here",
-   "stopHookActive": true
-  },
-  {
    "at": "2026-12-06T19:40:17.757Z",
    "mode": "hook",
    "host": "claude",
@@ -112,6 +71,94 @@
   },
   {
    "at": "2026-12-06T21:20:58.597Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "no build is active here",
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-06T21:24:14.426Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "no build is active here",
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-06T21:36:24.710Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "no build is active here",
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-06T21:52:08.121Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "no build is active here",
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-06T21:52:27.581Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "no build is active here",
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-06T21:53:08.092Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "no build is active here",
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-06T22:00:24.115Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "no build is active here",
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-06T22:02:30.976Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "no build is active here",
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-06T22:07:53.920Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "no build is active here",
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-06T22:09:47.357Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "no build is active here",
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-06T22:19:24.372Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "no build is active here",
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-06T22:23:34.377Z",
    "mode": "hook",
    "host": "claude",
    "decision": "allow",

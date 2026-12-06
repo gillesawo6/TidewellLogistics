@@ -16,7 +16,7 @@
     "test:rules": "node scripts/test-rules-run.mjs"
   },
   "engines": {
-    "node": ">=22.13"
+    "node": "24.x"
   },
   "dependencies": {
     "country-state-city": "^3.2.1",

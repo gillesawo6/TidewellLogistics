@@ -21,15 +21,43 @@ export class FirebaseNotConfiguredError extends Error {
   }
 }
 
+/**
+ * Reads FIREBASE_SERVICE_ACCOUNT_BASE64 as base64 or, if someone pasted the file itself, as raw JSON.
+ * Quotes and line breaks from copy-paste are stripped. An unusable value is logged once and treated as
+ * "not configured", so the public site falls back to its built-in content instead of failing every page.
+ */
+let saCache: { value: ServiceAccount | null } | null = null;
+function parseEnvAccount(raw: string): ServiceAccount | null {
+  const v = raw.trim().replace(/^['"]|['"]$/g, "").trim();
+  let json: string;
+  if (v.startsWith("{")) json = v;
+  else json = Buffer.from(v.replace(/\s+/g, ""), "base64").toString("utf8");
+  try {
+    const sa = JSON.parse(json) as { project_id?: unknown; client_email?: unknown; private_key?: unknown };
+    if (typeof sa.project_id === "string" && typeof sa.client_email === "string" && typeof sa.private_key === "string") return sa as ServiceAccount;
+    console.error("[firebase-admin] FIREBASE_SERVICE_ACCOUNT_BASE64 decodes, but isn't a service account key (project_id, client_email or private_key missing). Generate one in Firebase Console → Project settings → Service accounts.");
+  } catch {
+    console.error("[firebase-admin] FIREBASE_SERVICE_ACCOUNT_BASE64 isn't a valid key: it should be the base64 of service-account.json (or the file's JSON). Paste it again; see README, section 2.");
+  }
+  return null;
+}
+
 function loadServiceAccount(): ServiceAccount | null {
+  if (saCache) return saCache.value;
+  const value = readServiceAccount();
+  saCache = { value };
+  return value;
+}
+
+function readServiceAccount(): ServiceAccount | null {
   const b64 = process.env.FIREBASE_SERVICE_ACCOUNT_BASE64?.trim();
-  if (b64) return JSON.parse(Buffer.from(b64, "base64").toString("utf8"));
+  if (b64) return parseEnvAccount(b64);
   const p = process.env.FIREBASE_SERVICE_ACCOUNT_PATH?.trim();
   if (p) {
     // Local development only (on Vercel use FIREBASE_SERVICE_ACCOUNT_BASE64). The ignore comment stops the
     // bundler from copying the whole project into the server bundle to make this dynamic path readable.
     const abs = path.resolve(/*turbopackIgnore: true*/ process.cwd(), p);
-    if (fs.existsSync(abs)) return JSON.parse(fs.readFileSync(abs, "utf8"));
+    if (fs.existsSync(abs)) return parseEnvAccount(fs.readFileSync(abs, "utf8"));
   }
   return null;
 }
