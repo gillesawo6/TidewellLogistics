@@ -83,11 +83,25 @@ function adminApp(): App {
   return (app = initializeApp({ credential: cert(sa), projectId, storageBucket }));
 }
 
+/**
+ * firebase-admin keeps one Firestore per app for the whole process, but Next.js may load this module more
+ * than once in that process (separate server chunks, and every hot reload in development). Each copy starts
+ * with `db = null`, and a second settings() on the shared instance throws "Firestore has already been
+ * initialized". So the configured instance is kept on globalThis, and a settings() that was already applied
+ * by another copy is ignored.
+ */
+const shared = globalThis as typeof globalThis & { __tidewellFirestore?: Firestore };
+
 export function adminDb(): Firestore {
   if (db) return db;
-  db = getFirestore(adminApp());
-  db.settings({ ignoreUndefinedProperties: true });
-  return db;
+  if (shared.__tidewellFirestore) return (db = shared.__tidewellFirestore);
+  const instance = getFirestore(adminApp());
+  try {
+    instance.settings({ ignoreUndefinedProperties: true });
+  } catch {
+    // Already configured by another copy of this module in the same process.
+  }
+  return (db = shared.__tidewellFirestore = instance);
 }
 
 export const adminAuth = () => getAuth(adminApp());
