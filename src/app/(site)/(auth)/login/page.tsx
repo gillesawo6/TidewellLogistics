@@ -26,7 +26,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     >
       <LoginForm
         next={next}
-        notice={reset ? "Password changed. Sign in with your new password." : expired ? "Your session ended. Please sign in again." : undefined}
+        notice={reset ? { tone: "success", title: "Password changed", description: "Sign in with your new password." } : expired ? { tone: "warning", title: "Session expired", description: "Sign in to continue." } : undefined}
       />
     </AuthSplit>
   );

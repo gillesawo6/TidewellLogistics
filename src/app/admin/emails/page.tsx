@@ -40,7 +40,7 @@ export default async function Emails({ searchParams }: { searchParams: Promise<{
                   <td className="max-w-[280px]"><span className="block truncate font-medium">{e.subject}</span>{e.lastError && <span className="block truncate text-xs text-danger">{e.lastError}</span>}</td>
                   <td>{e.to}</td><td className="t-mono text-xs">{e.template}</td><td>{fmtDateTime(e.createdAt)}</td><td className="t-num">{e.attempts}</td>
                   <td><span className={`chip ${TONE[e.status]}`}>{e.status}</span></td>
-                  <td>{hasPerm(s, "emails.retry") && ["failed", "queued", "bounced"].includes(e.status) && <ButtonAction action={retryEmailAction} fields={{ id: e.id }} label="Retry" pending="Retrying…" success="Sent." />}</td>
+                  <td>{hasPerm(s, "emails.retry") && ["failed", "queued", "bounced"].includes(e.status) && <ButtonAction action={retryEmailAction} fields={{ id: e.id }} label="Retry" pending="Retrying…" success="Sent" />}</td>
                 </tr>
               ))}
             </tbody>

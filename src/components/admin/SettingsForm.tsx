@@ -21,7 +21,7 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
   );
 
   return (
-    <ActionForm action={saveSettingsAction} success="Website content saved and published." className="space-y-6">
+    <ActionForm action={saveSettingsAction} success="Website content published" className="space-y-6">
       {(st) => (
         <>
           <input type="hidden" name="settings" value={payload} />

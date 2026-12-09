@@ -9,7 +9,7 @@ import type { Faq, LegalPage, Testimonial } from "@/lib/domain";
 export function FaqEditor({ initial }: { initial: Faq[] }) {
   const [items, setItems] = useState(initial.map(({ id, question, answer }) => ({ id, question, answer })));
   return (
-    <ActionForm action={saveListAction} success="FAQs saved." className="space-y-4">
+    <ActionForm action={saveListAction} success="FAQs saved" className="space-y-4">
       {() => (
         <>
           <input type="hidden" name="kind" value="faqs" />
@@ -25,7 +25,7 @@ export function FaqEditor({ initial }: { initial: Faq[] }) {
 export function TestimonialEditor({ initial }: { initial: Testimonial[] }) {
   const [items, setItems] = useState(initial.map(({ id, quote, name, company, published }) => ({ id, quote, name, company: company ?? "", published })));
   return (
-    <ActionForm action={saveListAction} success="Testimonials saved." className="space-y-4">
+    <ActionForm action={saveListAction} success="Testimonials saved" className="space-y-4">
       {() => (
         <>
           <input type="hidden" name="kind" value="testimonials" />
@@ -41,7 +41,7 @@ export function TestimonialEditor({ initial }: { initial: Testimonial[] }) {
 
 export function LegalEditor({ page }: { page: LegalPage }) {
   return (
-    <ActionForm action={saveLegalAction} success="Page published." className="space-y-4">
+    <ActionForm action={saveLegalAction} success="Page published" className="space-y-4">
       {() => (
         <>
           <input type="hidden" name="slug" value={page.slug} />

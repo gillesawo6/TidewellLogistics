@@ -3,9 +3,11 @@ import Link from "next/link";
 import { AlertTriangle, SearchX } from "lucide-react";
 import { PageHeader } from "@/components/site/PageHeader";
 import { TrackBox } from "@/components/site/TrackBox";
-import { ProgressRail, Timeline } from "@/components/ui/Timeline";
 import { ShipmentChip } from "@/components/ui/Status";
-import { StaticRouteMap } from "@/components/map/MapClient";
+import { JourneyProvider, HistoryList } from "@/components/track/Journey";
+import { DossierMap, PrintButton } from "@/components/track/DossierMap";
+import { Barcode, Milestones, RecordSections, RouteDiagram } from "@/components/track/Dossier";
+import { getSettings } from "@/lib/server/content";
 import { trackPublic, type PublicTracking } from "@/lib/server/shipments";
 import { isValidTrackingFormat } from "@/lib/server/ids";
 import { hit } from "@/lib/server/rate-limit";
@@ -13,7 +15,6 @@ import { clientIp } from "@/lib/server/auth";
 import { isFirebaseConfigured } from "@/lib/firebase/admin";
 import { MODE_LABEL } from "@/lib/domain";
 import { fmtDate, fmtDateTime } from "@/lib/site";
-import type { MapPoint } from "@/components/map/RouteMap";
 
 export const metadata: Metadata = {
   title: "Track a shipment",
@@ -40,15 +41,17 @@ async function lookup(n?: string): Promise<Lookup> {
 
 export default async function TrackPage({ searchParams }: { searchParams: Promise<{ n?: string }> }) {
   const { n } = await searchParams;
-  const r = await lookup(n);
+  const [r, settings] = await Promise.all([lookup(n), getSettings()]);
   return (
     <>
+      <div className="print:hidden">
       <PageHeader eyebrow="Tracking" title="Where is my shipment?" lead="Every milestone so far, the route and the estimated delivery date, from one number.">
         <div className="max-w-xl">
           <TrackBox tone="plain" defaultValue={n ?? ""} autoFocus={!n} />
         </div>
       </PageHeader>
-      <section className="wrap pb-28" aria-live="polite">
+      </div>
+      <section className="wrap pb-28 print:w-full print:pb-0" aria-live="polite">
         {r.kind === "invalid" && (
           <Notice icon={<SearchX className="size-5" />} title="That doesn't look like one of our tracking numbers">
             Tracking numbers are TW followed by 11 digits, for example TW 1234567890 5. Check for a missing or swapped digit.
@@ -62,7 +65,7 @@ export default async function TrackPage({ searchParams }: { searchParams: Promis
         )}
         {r.kind === "limited" && <Notice icon={<AlertTriangle className="size-5" />} title="Too many lookups">Please wait a minute and try again.</Notice>}
         {r.kind === "down" && <Notice icon={<AlertTriangle className="size-5" />} title="Tracking is temporarily unavailable">Please try again in a few minutes.</Notice>}
-        {r.kind === "found" && <Result t={r.t} />}
+        {r.kind === "found" && <Result t={r.t} company={settings.companyName} />}
       </section>
     </>
   );
@@ -80,52 +83,99 @@ function Notice({ icon, title, children }: { icon: React.ReactNode; title: strin
   );
 }
 
-function Result({ t }: { t: PublicTracking }) {
-  const points: MapPoint[] = [];
-  if (t.origin.lat != null && t.origin.lng != null) points.push({ lat: t.origin.lat, lng: t.origin.lng, label: t.origin.city, kind: "origin" });
-  if (t.destination.lat != null && t.destination.lng != null) points.push({ lat: t.destination.lat, lng: t.destination.lng, label: t.destination.city, kind: "destination" });
+function Result({ t, company }: { t: PublicTracking; company: string }) {
   const latest = t.events[0];
+  const located = t.events.find((e) => e.lat != null && e.lng != null);
   return (
-    <div className="grid gap-6 lg:grid-cols-[1.15fr_1fr]">
-      <div className="card p-6 sm:p-8">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="t-mono text-sm text-muted">{t.trackingNumber}</p>
-          <ShipmentChip status={t.status} />
+    <JourneyProvider>
+      {/* Print-only document header. */}
+      <div className="mb-6 hidden items-end justify-between border-b-2 border-ink pb-3 print:flex">
+        <div>
+          <p className="text-lg font-semibold tracking-[-0.02em]">{company}</p>
+          <p className="text-sm">Shipment tracking dossier</p>
         </div>
-        <h2 className="t-h2 mt-4">
-          {t.origin.city} <span className="text-muted">→</span> {t.destination.city}
-        </h2>
-        <p className="t-small mt-1">
-          {t.origin.countryName} to {t.destination.countryName} · {MODE_LABEL[t.mode]}
-        </p>
-        <div className="mt-8">
-          <ProgressRail status={t.status} />
+        <p className="text-right text-xs">Generated {fmtDateTime(new Date().toISOString())}<br />Status as recorded at that time</p>
+      </div>
+
+      <div className="dossier grid gap-6 lg:grid-cols-[1.15fr_1fr] print:block">
+        <div className="card min-w-0 p-6 sm:p-8 print:rounded-none print:p-0 print:shadow-none">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="t-mono text-sm text-muted">{t.trackingNumber}</p>
+            <div className="flex items-center gap-2">
+              <ShipmentChip status={t.status} />
+              <PrintButton />
+            </div>
+          </div>
+          <h2 className="t-h2 mt-4">
+            {t.origin.city} <span className="text-muted">→</span> {t.destination.city}
+          </h2>
+          <p className="t-small mt-1">
+            {t.origin.countryName} to {t.destination.countryName} · {MODE_LABEL[t.mode]}
+          </p>
+
+          <div className="mt-6 flex flex-wrap items-end justify-between gap-5 rounded-2xl border border-line px-5 py-4 print:break-inside-avoid">
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
+              <div><dt className="text-xs text-muted">Waybill / tracking no.</dt><dd className="t-mono font-semibold">{t.trackingNumber}</dd></div>
+              <div><dt className="text-xs text-muted">Reference</dt><dd className="t-mono font-semibold">{t.reference}</dd></div>
+            </dl>
+            <Barcode value={t.trackingNumber} />
+          </div>
+
+          <div className="mt-8 print:break-inside-avoid">
+            <h3 className="t-eyebrow mb-4">Progress</h3>
+            <Milestones t={t} />
+          </div>
+          {(t.status === "exception" || t.status === "on_hold") && t.exceptionNote && (
+            <p className="mt-6 rounded-2xl bg-danger-soft px-4 py-3 text-sm font-medium text-danger">{t.exceptionNote}</p>
+          )}
+          <dl className="mt-8 grid grid-cols-2 gap-6 border-t border-line pt-6 text-sm">
+            <div>
+              <dt className="text-muted">{t.deliveredAt ? "Delivered" : "Estimated delivery"}</dt>
+              <dd className="mt-1 text-lg font-semibold tracking-[-0.02em]">
+                {t.deliveredAt ? fmtDate(t.deliveredAt) : t.estimatedDelivery ? fmtDate(t.estimatedDelivery) : "Confirmed once in transit"}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-muted">Last update</dt>
+              <dd className="mt-1 font-medium">{latest ? fmtDateTime(latest.at) : fmtDateTime(t.updatedAt)}</dd>
+              {latest?.location && <dd className="t-small">{latest.location}</dd>}
+            </div>
+          </dl>
+
+          <div className="mt-10 border-t border-line pt-8">
+            <RecordSections t={t} />
+          </div>
+
+          {/* On print the route sits here, before the history. */}
+          <div className="mt-8 hidden print:block">
+            <DossierMapSlot t={t} located={located?.at ?? null} variant="print" />
+          </div>
+
+          <h3 className="t-eyebrow mb-5 mt-10 print:break-after-avoid">History</h3>
+          <HistoryList events={t.events} />
         </div>
-        {t.status === "exception" && t.exceptionNote && (
-          <p className="mt-6 rounded-2xl bg-danger-soft px-4 py-3 text-sm font-medium text-danger">{t.exceptionNote}</p>
-        )}
-        <dl className="mt-8 grid grid-cols-2 gap-6 border-t border-line pt-6 text-sm">
-          <div>
-            <dt className="text-muted">{t.deliveredAt ? "Delivered" : "Estimated delivery"}</dt>
-            <dd className="mt-1 text-lg font-semibold tracking-[-0.02em]">
-              {t.deliveredAt ? fmtDate(t.deliveredAt) : t.estimatedDelivery ? fmtDate(t.estimatedDelivery) : "Confirmed once in transit"}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-muted">Last update</dt>
-            <dd className="mt-1 font-medium">{latest ? fmtDateTime(latest.at) : fmtDateTime(t.updatedAt)}</dd>
-          </div>
-        </dl>
-        <h3 className="t-eyebrow mb-5 mt-10">History</h3>
-        <Timeline events={t.events} />
+        <div className="min-w-0 lg:sticky lg:top-28 lg:self-start print:hidden">
+          <DossierMapSlot t={t} located={located?.at ?? null} variant="screen" />
+        </div>
       </div>
-      <div className="lg:sticky lg:top-28 lg:self-start">
-        {points.length ? (
-          <StaticRouteMap points={points} mode={t.mode} className="h-[360px] lg:h-[520px]" />
-        ) : (
-          <p className="card p-6 text-sm text-muted">Map unavailable: one of the locations was entered manually.</p>
-        )}
-      </div>
-    </div>
+    </JourneyProvider>
+  );
+}
+
+function DossierMapSlot({ t, located, variant }: { t: PublicTracking; located: string | null; variant: "screen" | "print" }) {
+  return (
+    <DossierMap
+      origin={t.origin}
+      destination={t.destination}
+      events={t.events}
+      mode={t.mode}
+      status={t.status}
+      lastLocation={t.lastLocation}
+      lastLocationAt={located}
+      eta={t.estimatedDelivery}
+      deliveredAt={t.deliveredAt}
+      diagram={<RouteDiagram t={t} />}
+      variant={variant}
+    />
   );
 }

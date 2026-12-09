@@ -11,6 +11,8 @@ export const SHIPMENT_STATUSES = [
   "out_for_delivery",
   "delivered",
   "exception",
+  "on_hold",
+  "cancelled",
 ] as const;
 export type ShipmentStatus = (typeof SHIPMENT_STATUSES)[number];
 
@@ -24,12 +26,68 @@ export const SHIPMENT_STATUS_LABEL: Record<ShipmentStatus, string> = {
   out_for_delivery: "Out for delivery",
   delivered: "Delivered",
   exception: "Exception / delayed",
+  on_hold: "On hold",
+  cancelled: "Cancelled",
 };
 
 /** The forward path a shipment normally takes, for the progress rail. Exception sits outside it. */
 export const SHIPMENT_PATH: ShipmentStatus[] = [
   "created", "awaiting_pickup", "picked_up", "processing", "in_transit", "customs", "out_for_delivery", "delivered",
 ];
+
+/**
+ * Which status may follow which. Staff can also repeat the current status (another scan in transit, a second
+ * customs note), except on a cancelled shipment, which is closed. Exception and on hold can be raised from any
+ * open stage and lead back into the flow; a delivered shipment can only gain an exception (damage, a claim).
+ */
+export const SHIPMENT_TRANSITIONS: Record<ShipmentStatus, readonly ShipmentStatus[]> = {
+  created: ["awaiting_pickup", "picked_up", "processing", "on_hold", "exception", "cancelled"],
+  awaiting_pickup: ["picked_up", "processing", "on_hold", "exception", "cancelled"],
+  picked_up: ["processing", "in_transit", "on_hold", "exception", "cancelled"],
+  processing: ["in_transit", "customs", "out_for_delivery", "on_hold", "exception", "cancelled"],
+  in_transit: ["processing", "customs", "out_for_delivery", "delivered", "on_hold", "exception"],
+  customs: ["processing", "in_transit", "out_for_delivery", "on_hold", "exception"],
+  out_for_delivery: ["in_transit", "delivered", "exception", "on_hold"],
+  delivered: ["exception"],
+  exception: ["awaiting_pickup", "picked_up", "processing", "in_transit", "customs", "out_for_delivery", "delivered", "on_hold", "cancelled"],
+  on_hold: ["awaiting_pickup", "picked_up", "processing", "in_transit", "customs", "out_for_delivery", "exception", "cancelled"],
+  cancelled: [],
+};
+
+/** The statuses staff may post next: the allowed transitions, plus the current one unless the shipment is closed. */
+export function nextStatuses(current: ShipmentStatus): ShipmentStatus[] {
+  const next = SHIPMENT_TRANSITIONS[current];
+  return current === "cancelled" ? [] : [current, ...next.filter((s) => s !== current)];
+}
+export const canMoveTo = (from: ShipmentStatus, to: ShipmentStatus) => nextStatuses(from).includes(to);
+
+/** Operational groups used by the dashboard, filters and map. */
+export const STATUS_GROUPS = {
+  awaiting_dispatch: ["created", "awaiting_pickup", "picked_up", "processing"],
+  in_transit: ["in_transit", "customs", "out_for_delivery"],
+  delivered: ["delivered"],
+  delayed: ["exception"],
+  on_hold: ["on_hold"],
+  cancelled: ["cancelled"],
+} as const satisfies Record<string, readonly ShipmentStatus[]>;
+export type StatusGroup = keyof typeof STATUS_GROUPS;
+export const STATUS_GROUP_LABEL: Record<StatusGroup, string> = {
+  awaiting_dispatch: "Awaiting dispatch",
+  in_transit: "In transit",
+  delivered: "Delivered",
+  delayed: "Delayed / exception",
+  on_hold: "On hold",
+  cancelled: "Cancelled",
+};
+export const statusGroup = (s: ShipmentStatus): StatusGroup =>
+  (Object.keys(STATUS_GROUPS) as StatusGroup[]).find((g) => (STATUS_GROUPS[g] as readonly ShipmentStatus[]).includes(s))!;
+/** Open = still needs work: not delivered and not cancelled. */
+export const isOpenStatus = (s: ShipmentStatus) => s !== "delivered" && s !== "cancelled";
+/** An open shipment with no tracking update for this long is flagged for attention. */
+export const STALE_AFTER_HOURS = 72;
+
+/** Contact-page enquiries: new → in progress → handled. */
+export const MESSAGE_STATUS_LABEL: Record<string, string> = { new: "New", in_progress: "In progress", handled: "Handled" };
 
 export const QUOTE_STATUSES = [
   "submitted", "in_review", "quoted", "accepted", "declined", "expired", "booked", "cancelled",
@@ -136,9 +194,34 @@ export type ShipmentEvent = {
   description?: string;
   location?: string;
   at: string; // ISO, when it happened
+  /** Coordinates of `location` when it resolved to a known city; never guessed. */
+  lat?: number | null;
+  lng?: number | null;
   createdAt: string;
   createdBy?: string;
+  /** Set when staff corrected the text of the event after posting it. */
+  editedAt?: string | null;
+  editedBy?: string | null;
 };
+
+/** Handling instructions staff can set on a shipment. These are shown on public tracking. */
+export const HANDLING = ["fragile", "temperature_controlled", "keep_dry", "this_way_up", "dangerous_goods", "heavy_lift", "do_not_stack"] as const;
+export type Handling = (typeof HANDLING)[number];
+export const HANDLING_LABEL: Record<Handling, string> = {
+  fragile: "Fragile",
+  temperature_controlled: "Temperature controlled",
+  keep_dry: "Keep dry",
+  this_way_up: "This way up",
+  dangerous_goods: "Dangerous goods (declared)",
+  heavy_lift: "Heavy lift",
+  do_not_stack: "Do not stack",
+};
+
+/** Carrier and transport references staff can add. Shown on public tracking when set. */
+export type TransportRefs = { carrier?: string; voyage?: string; container?: string; waybill?: string };
+
+/** The person receiving the goods, when known. Internal to staff; never shown on public tracking. */
+export type Recipient = { name: string; phone?: string; email?: string };
 
 export type Shipment = {
   id: string;
@@ -147,6 +230,8 @@ export type Shipment = {
   customerUid: string | null;
   customerEmail: string;
   customerName: string;
+  customerPhone?: string | null;
+  recipient?: Recipient | null;
   quoteId?: string | null;
   mode: Mode;
   shipmentType: ShipmentType;
@@ -160,6 +245,15 @@ export type Shipment = {
   deliveredAt?: string | null;
   exceptionNote?: string | null;
   documents: StoredFile[];
+  /** Public handling instructions, when set by staff. */
+  handling?: Handling[] | null;
+  /** Public carrier and transport references, when set by staff. */
+  transport?: TransportRefs | null;
+  /** When the latest tracking event happened; drives the "no recent update" check. */
+  lastEventAt?: string | null;
+  /** Where the latest located event happened, when it resolved to coordinates. */
+  lastLocation?: { label: string; lat: number; lng: number } | null;
+  createdBy?: string | null;
   createdAt: string;
   updatedAt: string;
 };

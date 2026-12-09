@@ -4,23 +4,25 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { adminDb } from "@/lib/firebase/admin";
-import { ActionError, assertPerm } from "@/lib/server/auth";
+import { ActionError, assertPerm, hasPerm } from "@/lib/server/auth";
 import { audit } from "@/lib/server/audit";
 import { invalidateContent } from "@/lib/server/content";
 import { retryEmail } from "@/lib/email/queue";
 import { convertToShipment, getQuote, priceFromRateCard, sendQuotation, setQuoteStatus } from "@/lib/server/quotes";
-import { addEvent, createShipment, getShipment } from "@/lib/server/shipments";
+import { addEvent, createShipment, editEvent, getShipment } from "@/lib/server/shipments";
 import { FileRejected, saveUpload } from "@/lib/server/files";
 import { resolveCity } from "@/lib/server/locations";
-import { MODES, SHIPMENT_TYPES, type RateCard, type Service, type SiteSettings } from "@/lib/domain";
-import { cargoSchema, fieldErrors, placeSchema, quotationSchema, rateCardSchema, shipmentEventSchema } from "@/lib/validation";
+import { HANDLING, MODES, SHIPMENT_TYPES, type RateCard, type Service, type SiteSettings } from "@/lib/domain";
+import { cargoSchema, eventEditSchema, fieldErrors, phoneSchema, placeSchema, quotationSchema, rateCardSchema, shipmentEventSchema } from "@/lib/validation";
 import type { FormState } from "@/lib/form-state";
 
 const fail = (e: unknown): FormState => {
-  if (e instanceof z.ZodError) return { error: "Check the highlighted fields.", fields: fieldErrors(e) };
-  if (e instanceof ActionError || e instanceof FileRejected) return { error: e.message };
-  console.error("[admin action]", e);
-  return { error: "Something went wrong. Nothing was saved." };
+  if (e instanceof z.ZodError) return { error: "Check the highlighted fields", fields: fieldErrors(e), code: "invalid" };
+  if (e instanceof ActionError) return { error: e.message, code: e.code };
+  if (e instanceof FileRejected) return { error: "File upload failed", description: e.message, code: "invalid" };
+  // Unknown: log the detail on the server, tell the user only that nothing was saved.
+  console.error("[admin action]", { at: new Date().toISOString(), code: (e as { code?: unknown })?.code ?? null }, e);
+  return { error: "Unable to save changes", description: "Nothing was saved. Try again.", code: "server" };
 };
 const json = (fd: FormData, k: string) => JSON.parse(String(fd.get(k) ?? "null"));
 
@@ -106,6 +108,15 @@ const newShipmentSchema = z.object({
   deliveryAddress: z.string().trim().max(400).optional(),
   cargo: cargoSchema,
   estimatedDelivery: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().or(z.literal("")),
+  customerPhone: phoneSchema.optional().or(z.literal("")),
+  recipient: z.object({
+    name: z.string().trim().max(120),
+    phone: phoneSchema.optional().or(z.literal("")),
+    email: z.string().trim().toLowerCase().email("Enter a valid email").optional().or(z.literal("")),
+  }),
+  note: z.string().trim().max(2000).optional(),
+  /** One random id per form: a resubmission returns the shipment already created. */
+  requestId: z.string().regex(/^[A-Za-z0-9_-]{16,40}$/, "Reload the form and try again."),
 });
 
 export async function createShipmentAction(_: FormState, fd: FormData): Promise<FormState> {
@@ -115,7 +126,7 @@ export async function createShipmentAction(_: FormState, fd: FormData): Promise<
     const input = newShipmentSchema.parse(json(fd, "payload"));
     for (const p of [input.origin, input.destination]) {
       if (!p.manual) {
-        const c = resolveCity(p.countryCode, p.city);
+        const c = resolveCity(p.countryCode, p.city, p);
         if (!c) throw new ActionError(`${p.city} isn't a city in ${p.countryName}.`);
         p.lat = c.lat;
         p.lng = c.lng;
@@ -137,9 +148,16 @@ export async function createShipmentAction(_: FormState, fd: FormData): Promise<
         cargo: input.cargo,
         documents: [],
         estimatedDelivery: input.estimatedDelivery || null,
+        customerPhone: input.customerPhone || null,
+        recipient: input.recipient.name ? { name: input.recipient.name, ...(input.recipient.phone ? { phone: input.recipient.phone } : {}), ...(input.recipient.email ? { email: input.recipient.email } : {}) } : null,
       },
       actor,
+      {},
+      input.requestId,
     );
+    if (input.note && s.createdAt === s.updatedAt) {
+      await adminDb().collection("shipments").doc(s.id).collection("notes").doc("booking").set({ body: input.note, by: actor.email, at: s.createdAt });
+    }
     id = s.id;
   } catch (e) {
     return fail(e);
@@ -162,6 +180,20 @@ export async function addEventAction(_: FormState, fd: FormData): Promise<FormSt
   }
 }
 
+export async function editEventAction(_: FormState, fd: FormData): Promise<FormState> {
+  try {
+    const actor = await assertPerm("shipments.update");
+    const id = String(fd.get("id"));
+    const eventId = z.string().min(1).max(64).parse(fd.get("eventId"));
+    const v = eventEditSchema.parse({ title: fd.get("title"), description: fd.get("description") || undefined, location: fd.get("location") || undefined, at: fd.get("at") });
+    await editEvent(id, eventId, v, actor);
+    revalidatePath(`/admin/shipments/${id}`);
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
 export async function updateShipmentAction(_: FormState, fd: FormData): Promise<FormState> {
   try {
     const actor = await assertPerm("shipments.update");
@@ -172,8 +204,21 @@ export async function updateShipmentAction(_: FormState, fd: FormData): Promise<
         deliveryAddress: z.string().trim().max(400),
         pickupAddress: z.string().trim().max(400),
         customerEmail: z.string().trim().toLowerCase().email("Enter a valid email"),
+        customerPhone: phoneSchema.or(z.literal("")),
+        recipientName: z.string().trim().max(120),
+        recipientPhone: phoneSchema.or(z.literal("")),
+        recipientEmail: z.string().trim().toLowerCase().email("Enter a valid email").or(z.literal("")),
+        handling: z.array(z.enum(HANDLING)).max(HANDLING.length),
+        carrier: z.string().trim().max(80),
+        voyage: z.string().trim().max(80),
+        container: z.string().trim().toUpperCase().max(40),
+        waybill: z.string().trim().max(60),
       })
-      .parse({ estimatedDelivery: fd.get("estimatedDelivery") ?? "", deliveryAddress: fd.get("deliveryAddress") ?? "", pickupAddress: fd.get("pickupAddress") ?? "", customerEmail: fd.get("customerEmail") });
+      .parse({
+        estimatedDelivery: fd.get("estimatedDelivery") ?? "", deliveryAddress: fd.get("deliveryAddress") ?? "", pickupAddress: fd.get("pickupAddress") ?? "", customerEmail: fd.get("customerEmail"),
+        customerPhone: fd.get("customerPhone") ?? "", recipientName: fd.get("recipientName") ?? "", recipientPhone: fd.get("recipientPhone") ?? "", recipientEmail: fd.get("recipientEmail") ?? "",
+        handling: fd.getAll("handling").map(String), carrier: fd.get("carrier") ?? "", voyage: fd.get("voyage") ?? "", container: fd.get("container") ?? "", waybill: fd.get("waybill") ?? "",
+      });
     const s = await getShipment(id);
     if (!s) throw new ActionError("Shipment not found.", "not_found");
     let customerUid = s.customerUid;
@@ -183,6 +228,10 @@ export async function updateShipmentAction(_: FormState, fd: FormData): Promise<
     }
     await adminDb().collection("shipments").doc(id).update({
       estimatedDelivery: v.estimatedDelivery || null, deliveryAddress: v.deliveryAddress, pickupAddress: v.pickupAddress, customerEmail: v.customerEmail, customerUid, updatedAt: new Date().toISOString(),
+      customerPhone: v.customerPhone || null,
+      recipient: v.recipientName ? { name: v.recipientName, ...(v.recipientPhone ? { phone: v.recipientPhone } : {}), ...(v.recipientEmail ? { email: v.recipientEmail } : {}) } : null,
+      handling: v.handling,
+      transport: { carrier: v.carrier, voyage: v.voyage, container: v.container, waybill: v.waybill },
     });
     await audit(actor, "shipment.update", { kind: "shipment", id }, { ...v, customerUid });
     revalidatePath(`/admin/shipments/${id}`);
@@ -216,8 +265,11 @@ export async function uploadShipmentDocAction(_: FormState, fd: FormData): Promi
 
 export async function addNoteAction(_: FormState, fd: FormData): Promise<FormState> {
   try {
-    const actor = await assertPerm("shipments.update");
-    const kind = z.enum(["shipments", "quotes"]).parse(fd.get("kind") ?? "shipments");
+    const actor = await assertPerm("dashboard.view");
+    const kind = z.enum(["shipments", "quotes", "messages"]).parse(fd.get("kind") ?? "shipments");
+    if (kind === "messages") await assertPerm("messages.view");
+    if (kind === "quotes") await assertPerm("quotes.view");
+    if (kind === "shipments") await assertPerm("shipments.update");
     const id = String(fd.get("id"));
     const body = z.string().trim().min(2, "Write a note").max(2000).parse(fd.get("body"));
     await adminDb().collection(kind).doc(id).collection("notes").add({ body, by: actor.email, at: new Date().toISOString() });
@@ -381,11 +433,55 @@ export async function messageStatusAction(_: FormState, fd: FormData): Promise<F
   try {
     const actor = await assertPerm("messages.view");
     const id = String(fd.get("id"));
-    const status = z.enum(["new", "handled"]).parse(fd.get("status"));
-    await adminDb().collection("messages").doc(id).update({ status, handledBy: actor.email, handledAt: new Date().toISOString() });
+    const status = z.enum(["new", "in_progress", "handled"]).parse(fd.get("status"));
+    const ref = adminDb().collection("messages").doc(id);
+    if (!(await ref.get()).exists) throw new ActionError("Message not found.", "not_found");
+    await ref.update(status === "handled" ? { status, handledBy: actor.email, handledAt: new Date().toISOString() } : { status, ...(status === "in_progress" ? { assignedTo: actor.email } : { handledBy: null, handledAt: null }) });
+    await audit(actor, "message.status", { kind: "message", id }, { status });
     revalidatePath("/admin/messages");
+    revalidatePath(`/admin/messages/${id}`);
     return { ok: true };
   } catch (e) {
     return fail(e);
   }
+}
+
+/* ───────── Global search ───────── */
+
+export type SearchHit = { kind: "Shipment" | "Quote" | "Enquiry" | "Customer"; label: string; sub: string; href: string };
+
+/**
+ * Prefix search over the identifiers staff actually type: tracking numbers, references and email addresses.
+ * Each lookup is an indexed range query limited to a few documents, and each record type is searched only when
+ * the caller's role may see it.
+ */
+export async function globalSearch(raw: string): Promise<SearchHit[]> {
+  const actor = await assertPerm("dashboard.view");
+  const q = String(raw ?? "").trim().slice(0, 80);
+  if (q.length < 2) return [];
+  const db = adminDb();
+  const up = q.toUpperCase().replace(/\s+/g, "");
+  const low = q.toLowerCase();
+  const prefix = (col: string, field: string, v: string, n = 5) => db.collection(col).where(field, ">=", v).where(field, "<", v + "\uf8ff").limit(n).get();
+  const can = (p: Parameters<typeof assertPerm>[0]) => hasPerm(actor, p);
+  const [byTn, byShRef, byShEmail, byQRef, byQEmail, byMsg] = await Promise.all([
+    can("shipments.view") ? prefix("shipments", "trackingNumber", up) : null,
+    can("shipments.view") ? prefix("shipments", "reference", up) : null,
+    can("shipments.view") ? prefix("shipments", "customerEmail", low) : null,
+    can("quotes.view") ? prefix("quotes", "reference", up) : null,
+    can("quotes.view") ? prefix("quotes", "contact.email", low) : null,
+    can("messages.view") ? prefix("messages", "email", low) : null,
+  ]);
+  const hits = new Map<string, SearchHit>();
+  for (const d of [...(byTn?.docs ?? []), ...(byShRef?.docs ?? []), ...(byShEmail?.docs ?? [])]) {
+    hits.set(`s${d.id}`, { kind: "Shipment", label: d.get("trackingNumber"), sub: `${d.get("reference")} · ${d.get("customerName")} · ${d.get("origin.city")} → ${d.get("destination.city")}`, href: `/admin/shipments/${d.id}` });
+  }
+  for (const d of [...(byQRef?.docs ?? []), ...(byQEmail?.docs ?? [])]) {
+    hits.set(`q${d.id}`, { kind: "Quote", label: d.get("reference"), sub: `${d.get("contact.name")} · ${d.get("origin.city")} → ${d.get("destination.city")}`, href: `/admin/quotes/${d.id}` });
+  }
+  for (const d of byMsg?.docs ?? []) hits.set(`m${d.id}`, { kind: "Enquiry", label: d.get("name"), sub: `${d.get("email")} · ${d.get("category")}`, href: `/admin/messages/${d.id}` });
+  const emails = new Set<string>();
+  [...(byShEmail?.docs ?? []).map((d) => d.get("customerEmail")), ...(byQEmail?.docs ?? []).map((d) => d.get("contact.email")), ...(byMsg?.docs ?? []).map((d) => d.get("email"))].forEach((e) => e && emails.add(String(e).toLowerCase()));
+  for (const e of emails) hits.set(`c${e}`, { kind: "Customer", label: e, sub: "All shipments, quotes and enquiries", href: `/admin/customers/${encodeURIComponent(e)}` });
+  return [...hits.values()].slice(0, 20);
 }

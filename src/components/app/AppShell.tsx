@@ -3,11 +3,20 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Menu, X } from "lucide-react";
+import {
+  Menu, X, LayoutDashboard, Package, Map as MapIcon, FileText, Inbox, Users, Send, Receipt, Layers, PanelsTopLeft,
+  ShieldCheck, ScrollText, KeyRound, Circle, type LucideIcon,
+} from "lucide-react";
+
+/** Icon names a server layout can pass (components can't cross the server/client boundary). */
+const ICONS: Record<string, LucideIcon> = {
+  dashboard: LayoutDashboard, shipments: Package, map: MapIcon, quotes: FileText, enquiries: Inbox, customers: Users,
+  emails: Send, rates: Receipt, services: Layers, content: PanelsTopLeft, staff: ShieldCheck, audit: ScrollText, account: KeyRound,
+};
 import { LogoMark } from "@/components/site/Logo";
 import { SignOutButton } from "@/components/forms/AuthForms";
 
-export type NavItem = { href: string; label: string; badge?: number; exact?: boolean };
+export type NavItem = { href: string; label: string; badge?: number; exact?: boolean; group?: string; icon?: string };
 
 /** Shared shell for the customer portal and the admin: frosted sidebar on desktop, sheet on mobile. */
 export function AppShell({
@@ -26,19 +35,24 @@ export function AppShell({
   const isActive = (i: NavItem) => (i.exact ? pathname === i.href : pathname === i.href || pathname.startsWith(i.href + "/"));
 
   const nav = (
-    <nav aria-label={area} className="flex flex-1 flex-col">
+    <nav aria-label={area} className="flex min-h-0 flex-1 flex-col overflow-y-auto">
       <ul className="space-y-0.5">
-        {items.map((i) => {
+        {items.map((i, idx) => {
           const on = isActive(i);
+          const heading = i.group && i.group !== items[idx - 1]?.group;
+          const Icon = (i.icon && ICONS[i.icon]) || Circle;
           return (
             <li key={i.href}>
+              {/* Category heading: smaller, lighter, wide tracking, muted; not a link. */}
+              {heading && <p className={`px-3 pb-1.5 text-[0.62rem] font-medium uppercase tracking-[0.16em] text-muted/80 ${idx ? "pt-5" : "pt-1"}`}>{i.group}</p>}
               <Link
                 href={i.href}
                 aria-current={on ? "page" : undefined}
-                className={`flex min-h-11 items-center justify-between rounded-xl px-3 text-[0.93rem] font-medium transition-colors ${on ? "bg-ink text-white" : "text-ink-2 hover:bg-ink/[0.05] hover:text-ink"}`}
+                className={`flex min-h-10 items-center gap-3 rounded-xl px-3 text-[0.78rem] font-semibold uppercase tracking-[0.045em] transition-colors ${on ? "bg-ink text-white" : "text-ink-2 hover:bg-ink/[0.05] hover:text-ink"}`}
               >
-                {i.label}
-                {!!i.badge && <span className={`t-num rounded-full px-2 py-0.5 text-xs font-semibold ${on ? "bg-white/20 text-white" : "bg-accent text-white"}`}>{i.badge}</span>}
+                <Icon aria-hidden className={`size-[18px] shrink-0 ${on ? "text-white" : "text-ink-2/70"}`} strokeWidth={1.75} />
+                <span className="min-w-0 flex-1 truncate">{i.label}</span>
+                {!!i.badge && <span className={`t-num rounded-full px-2 py-0.5 text-xs font-semibold tracking-normal ${on ? "bg-white/20 text-white" : "bg-accent text-white"}`}>{i.badge}</span>}
               </Link>
             </li>
           );
@@ -63,7 +77,7 @@ export function AppShell({
   );
 
   return (
-    <div className="min-h-[100svh] lg:grid lg:grid-cols-[264px_1fr]">
+    <div className="app-shell min-h-[100svh] lg:grid lg:grid-cols-[264px_1fr]">
       <a className="skip-link" href="#main">Skip to content</a>
       <aside className="sticky top-0 hidden h-[100svh] flex-col gap-6 border-r border-line bg-[#efebe2] p-4 lg:flex">
         <Link href="/" className="flex min-h-11 items-center gap-2.5 px-2">

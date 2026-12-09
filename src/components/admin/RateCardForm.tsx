@@ -12,7 +12,7 @@ export function RateCardForm({ mode, card, defaultDivisor }: { mode: string; car
     </div>
   );
   return (
-    <ActionForm action={saveRateCardAction} success="Rate card saved." className="space-y-4">
+    <ActionForm action={saveRateCardAction} success="Rate card saved" className="space-y-4">
       {(st) => (
         <>
           <input type="hidden" name="mode" value={mode} />

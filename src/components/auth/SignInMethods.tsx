@@ -9,20 +9,11 @@ import { doc, getDoc } from "firebase/firestore";
 import { Check, KeyRound, Loader2 } from "lucide-react";
 import { clientAuth, clientDb } from "@/lib/firebase/client";
 import { AUTHZ_COLLECTION, PROVIDER_LABEL, isProvider, type Provider } from "@/lib/staff-access";
-import { Banner } from "@/components/forms/AuthForms";
+import { toast } from "@/components/ui/toast";
+import { isUserCancel, logError } from "@/lib/errors";
 
-const MSG: Record<string, string> = {
-  "auth/credential-already-in-use": "That Google account already belongs to a separate sign-in, so it can't be added here. Ask your administrator to remove the extra account; you can then link Google here.",
-  "auth/email-already-in-use": "That email is already used by a separate sign-in. Ask your administrator to remove the extra account.",
-  "auth/provider-already-linked": "That method is already linked to your account.",
-  "auth/weak-password": "Use at least 8 characters, mixing words, numbers or symbols.",
-  "auth/wrong-password": "That password isn't right.",
-  "auth/invalid-credential": "That password isn't right.",
-  "auth/popup-blocked": "Your browser blocked the Google window. Allow pop-ups for this site and try again.",
-  "auth/network-request-failed": "No connection. Try again when you're back online.",
-  "auth/too-many-requests": "Too many attempts. Wait a few minutes.",
-};
-const say = (e: unknown) => MSG[(e as { code?: string }).code ?? ""] ?? "That didn't work. Please try again.";
+/** Firebase errors through the shared dictionary; the technical detail goes to the developer log only. */
+const say = (e: unknown) => logError("sign-in-methods", e);
 const code = (e: unknown) => (e as { code?: string }).code ?? "";
 
 /**
@@ -35,7 +26,14 @@ export function SignInMethods() {
   const [user, setUser] = useState<User | null>(null);
   const [allowed, setAllowed] = useState<Provider[] | null>(null);
   const [, refresh] = useState(0);
-  const [msg, setMsg] = useState<{ tone: "ok" | "err" | "info"; text: string } | null>(null);
+  // Outcomes are reported as toasts; field rules (length, match) as warnings.
+  const setMsg = (m: { tone: "ok" | "err" | "info" | "warn"; text: string; description?: string } | null) => {
+    if (!m) return;
+    if (m.tone === "ok") toast.success(m.text);
+    else if (m.tone === "err") toast.error(m.text, { description: m.description });
+    else if (m.tone === "warn") toast.warning(m.text);
+    else toast.info(m.text);
+  };
   const [busy, setBusy] = useState<null | "google" | "password" | "reauth">(null);
   const [pw, setPw] = useState({ a: "", b: "", current: "" });
   const [needReauth, setNeedReauth] = useState<null | "google" | "password">(null);
@@ -65,9 +63,9 @@ export function SignInMethods() {
       if (password && current) await reauthenticateWithCredential(user!, EmailAuthProvider.credential(user!.email!, current));
       else if (google) await reauthenticateWithPopup(user!, new GoogleAuthProvider());
       setNeedReauth(null);
-      setMsg({ tone: "info", text: "Confirmed. Now add the sign-in method again." });
+      toast.info("Identity confirmed", { description: "Add the sign-in method again." });
     } catch (e) {
-      setMsg({ tone: "err", text: say(e) });
+      { const m = say(e); setMsg({ tone: "err", text: m.title, description: m.description }); }
     } finally {
       setBusy(null);
     }
@@ -84,11 +82,11 @@ export function SignInMethods() {
       if (!g?.email || g.email.toLowerCase() !== (user!.email ?? "").toLowerCase()) {
         // A different Google address must not open this account: undo the link straight away.
         await unlink(res.user, "google.com").catch(() => {});
-        setMsg({ tone: "err", text: `Use the Google account for ${user!.email}. A different address can't be linked.` });
-      } else setMsg({ tone: "ok", text: "Google is linked. You can now sign in either way, to the same account." });
+        toast.error("Different Google account", { description: `Use the Google account for ${user!.email}.` });
+      } else toast.success("Google linked", { description: "You can now sign in either way, to the same account." });
     } catch (e) {
       if (code(e) === "auth/requires-recent-login") setNeedReauth(password ? "password" : "google");
-      else if (code(e) !== "auth/popup-closed-by-user" && code(e) !== "auth/cancelled-popup-request") setMsg({ tone: "err", text: say(e) });
+      else if (!isUserCancel(e)) { const m = say(e); setMsg({ tone: "err", text: m.title, description: m.description }); }
     } finally {
       setBusy(null);
       refresh((n) => n + 1);
@@ -98,16 +96,16 @@ export function SignInMethods() {
   async function addPassword(e: React.FormEvent) {
     e.preventDefault();
     setMsg(null);
-    if (pw.a.length < 8) return setMsg({ tone: "err", text: "Use at least 8 characters." });
-    if (pw.a !== pw.b) return setMsg({ tone: "err", text: "The two passwords don't match." });
+    if (pw.a.length < 8) return void toast.warning("Password does not meet security requirements", { description: "Use at least 8 characters." });
+    if (pw.a !== pw.b) return setMsg({ tone: "warn", text: "Passwords don't match" });
     setBusy("password");
     try {
       await linkWithCredential(user!, EmailAuthProvider.credential(user!.email!, pw.a));
       setPw({ a: "", b: "", current: "" });
-      setMsg({ tone: "ok", text: "Password added. You can now sign in with your email too, to the same account." });
+      toast.success("Password added", { description: "You can now sign in with your email too, to the same account." });
     } catch (err) {
       if (code(err) === "auth/requires-recent-login") setNeedReauth("google");
-      else setMsg({ tone: "err", text: say(err) });
+      else { const m = say(err); setMsg({ tone: "err", text: m.title, description: m.description }); }
     } finally {
       setBusy(null);
       refresh((n) => n + 1);
@@ -168,7 +166,6 @@ export function SignInMethods() {
         </div>
       )}
 
-      {msg && <div className="mt-6"><Banner tone={msg.tone}>{msg.text}</Banner></div>}
       <p className="t-small mt-8">Which methods you may use is set by your administrator. Linking never creates a second account: both methods open this one.</p>
     </div>
   );

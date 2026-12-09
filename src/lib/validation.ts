@@ -83,6 +83,13 @@ export const shipmentEventSchema = z.object({
   notify: z.boolean().default(true),
 });
 
+export const eventEditSchema = z.object({
+  title: required("Give the update a title", 160),
+  description: trimmed(1000).optional(),
+  location: trimmed(160).optional(),
+  at: z.string().min(10, "Pick when it happened"),
+});
+
 export const rateCardSchema = z.object({
   mode: z.enum(MODES),
   active: z.boolean(),

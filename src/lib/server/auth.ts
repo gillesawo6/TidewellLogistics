@@ -88,13 +88,13 @@ export async function requireStaffPage(perm: Permission = "dashboard.view", next
 /** For server actions and route handlers. Throws ActionError instead of redirecting. */
 export async function assertUser(): Promise<SessionUser> {
   const s = await getSession();
-  if (!s) throw new ActionError("Please sign in again.", "unauthenticated");
+  if (!s) throw new ActionError("Session expired", "unauthenticated");
   return s;
 }
 
 export async function assertPerm(perm: Permission): Promise<SessionUser> {
   const s = await assertUser();
-  if (!can(s.profile.role, perm)) throw new ActionError("Your role does not allow this action.", "forbidden");
+  if (!can(s.profile.role, perm)) throw new ActionError("Insufficient permissions", "forbidden");
   return s;
 }
 

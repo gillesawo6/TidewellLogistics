@@ -1,5 +1,7 @@
 "use client";
 
+import { toast } from "@/components/ui/toast";
+import { httpMessage, logError } from "@/lib/errors";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, FileText, Loader2, Paperclip, Plane, Ship, Truck, Package, X } from "lucide-react";
@@ -50,7 +52,6 @@ export function QuoteForm({ initialMode, contact }: { initialMode?: Mode; contac
   const [files, setFiles] = useState<File[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
-  const [serverError, setServerError] = useState<string | null>(null);
   const [done, setDone] = useState<{ reference: string; id: string; token: string | null } | null>(null);
   const [routeInfo, setRouteInfo] = useState<string | null>(null);
   const [callingCode, setCallingCode] = useState<string | null>(null);
@@ -131,7 +132,6 @@ export function QuoteForm({ initialMode, contact }: { initialMode?: Mode; contac
       }
     }
     setSubmitting(true);
-    setServerError(null);
     const payload = {
       ...s,
       cargo: { ...s.cargo, lengthCm: s.cargo.lengthCm || null, widthCm: s.cargo.widthCm || null, heightCm: s.cargo.heightCm || null },
@@ -142,16 +142,17 @@ export function QuoteForm({ initialMode, contact }: { initialMode?: Mode; contac
     files.forEach((f) => fd.append("documents", f));
     try {
       const r = await fetch("/api/quotes", { method: "POST", body: fd });
-      const j = await r.json();
+      const j = await r.json().catch(() => ({}));
       if (!r.ok) {
-        setServerError(j.error ?? "We couldn't send your request.");
+        reportFailure(r.status, j, "request");
         if (j.fields) setErrors(j.fields);
         return;
       }
       setDone({ reference: j.reference, id: j.id, token: j.token });
       top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    } catch {
-      setServerError("No connection. Check your internet and send again; nothing was submitted.");
+    } catch (err) {
+      const m = logError("quote.submit", err);
+      toast.error(m.title === "Something went wrong" ? "Request not sent" : m.title, { description: "Nothing was submitted. Try again." });
     } finally {
       setSubmitting(false);
     }
@@ -433,12 +434,6 @@ export function QuoteForm({ initialMode, contact }: { initialMode?: Mode; contac
           </div>
         )}
 
-        {serverError && (
-          <p role="alert" className="mt-8 rounded-2xl bg-danger-soft px-5 py-4 text-sm font-medium text-danger">
-            {serverError}
-          </p>
-        )}
-
         <div className="mt-10 flex items-center justify-between gap-3 border-t border-line pt-6">
           {step > 0 ? (
             <button type="button" className="btn btn-ghost" onClick={() => go(step - 1)}>
@@ -464,4 +459,11 @@ export function QuoteForm({ initialMode, contact }: { initialMode?: Mode; contac
       </form>
     </div>
   );
+}
+
+/** Reports a failed submission as one toast: field problems as a warning, everything else as an error. */
+function reportFailure(status: number, j: { error?: string; fields?: Record<string, string> }, what: string) {
+  if (j.fields && Object.keys(j.fields).length) return toast.warning(j.error ?? "Check the highlighted fields");
+  const m = j.error ? { title: j.error, description: undefined } : httpMessage(status);
+  toast.error(m.title, { description: m.description ?? `Your ${what} wasn't sent.` });
 }

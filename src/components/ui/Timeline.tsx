@@ -3,10 +3,10 @@ import { fmtDateTime } from "@/lib/site";
 
 type Ev = { id: string; status: ShipmentStatus; title: string; description?: string | null; location?: string | null; at: string };
 
-/** Progress rail across the normal path; an exception shows as a red stop where it happened. */
+/** Progress rail across the normal path; an exception, hold or cancellation shows the rail as halted. */
 export function ProgressRail({ status }: { status: ShipmentStatus }) {
   const idx = SHIPMENT_PATH.indexOf(status);
-  const exception = status === "exception";
+  const exception = idx === -1;
   return (
     <div>
       <div className="flex items-center gap-1.5" aria-hidden>
@@ -34,7 +34,7 @@ export function Timeline({ events }: { events: Ev[] }) {
     <ol className="relative">
       {events.map((e, i) => {
         const first = i === 0;
-        const tone = e.status === "exception" ? "bg-danger" : e.status === "delivered" ? "bg-ok" : first ? "bg-accent" : "bg-[#c9c1b1]";
+        const tone = e.status === "exception" || e.status === "cancelled" ? "bg-danger" : e.status === "on_hold" ? "bg-warn" : e.status === "delivered" ? "bg-ok" : first ? "bg-accent" : "bg-[#c9c1b1]";
         return (
           <li key={e.id} className="relative grid grid-cols-[24px_1fr] gap-4 pb-7 last:pb-0">
             {i < events.length - 1 && <span aria-hidden className="absolute bottom-0 left-[11px] top-6 w-px bg-line" />}

@@ -20,7 +20,7 @@ export async function POST(req: Request) {
     for (const key of ["origin", "destination"] as const) {
       const p = input[key];
       if (!p.manual) {
-        const c = resolveCity(p.countryCode, p.city);
+        const c = resolveCity(p.countryCode, p.city, p);
         if (!c) throw new ActionError(`${key === "origin" ? "Origin" : "Destination"}: ${p.city} isn't a city in ${p.countryName}. Pick one from the list or type it as a manual entry.`, "invalid");
         p.lat = c.lat;
         p.lng = c.lng;

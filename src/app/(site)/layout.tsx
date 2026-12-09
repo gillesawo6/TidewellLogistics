@@ -12,7 +12,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   return (
     <>
       {settings.announcement.enabled && settings.announcement.text && (
-        <div className="relative z-[60] bg-ink px-4 py-2.5 text-center text-sm text-white/85">
+        <div className="relative z-[60] bg-ink px-4 py-2.5 text-center text-sm text-white/85 print:hidden">
           {settings.announcement.href ? (
             <Link href={settings.announcement.href} className="link-u">
               {settings.announcement.text}
@@ -22,15 +22,19 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           )}
         </div>
       )}
+      <div className="print:hidden">
       <Nav
         companyName={settings.companyName}
         services={services.map(({ slug, title, summary, mode }) => ({ slug, title, summary, mode }))}
         signedIn={!!session}
         isStaff={isStaff(session?.profile.role)}
       />
+      </div>
       <main id="main">{children}</main>
-      <Footer settings={settings} services={services} />
-      <WhatsAppPill {...settings.whatsapp} />
+      <div className="print:hidden">
+        <Footer settings={settings} services={services} />
+        <WhatsAppPill {...settings.whatsapp} />
+      </div>
       <RevealObserver />
     </>
   );

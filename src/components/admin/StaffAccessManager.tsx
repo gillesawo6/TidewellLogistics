@@ -7,6 +7,8 @@ import { clientDb } from "@/lib/firebase/client";
 import { ROLES, ROLE_LABEL, type Role } from "@/lib/rbac";
 import { AUTHZ_COLLECTION, PROVIDERS, PROVIDER_LABEL, STATUSES, normalizeEmail, type AccessStatus, type Provider } from "@/lib/staff-access";
 import { Banner } from "@/components/forms/AuthForms";
+import { toast } from "@/components/ui/toast";
+import { logError } from "@/lib/errors";
 
 type Row = {
   uid: string;
@@ -19,10 +21,19 @@ type Row = {
 };
 
 const STATUS_LABEL: Record<AccessStatus, string> = { active: "Active", disabled: "Disabled", revoked: "Revoked" };
-const errText = (e: unknown) =>
-  (e as { code?: string }).code === "permission-denied"
-    ? "That change isn't allowed. Only an active owner can manage access, and never their own record."
-    : "Couldn't save. Check your connection and try again.";
+/** Firestore write failures through the shared dictionary, with the rule spelled out for a refusal. */
+const errText = (e: unknown) => {
+  const m = logError("staff-access.save", e);
+  return (e as { code?: string }).code === "permission-denied"
+    ? { title: "Insufficient permissions", description: "Only an active owner can manage access, and never their own record." }
+    : { title: m.title === "Something went wrong" ? "Unable to save changes" : m.title, description: m.description };
+};
+/** Outcomes as toasts. */
+const report = (m: { tone: "ok" | "err"; text: string; description?: string } | null) => {
+  if (!m) return;
+  if (m.tone === "ok") toast.success(m.text, { description: m.description });
+  else toast.error(m.text, { description: m.description });
+};
 
 /**
  * The authorization list, managed in the browser and enforced by firestore.rules: only an active super_admin
@@ -105,7 +116,7 @@ function ProviderChecks({ value, onChange, idPrefix, disabled }: { value: Provid
 function AddForm({ me }: { me: { uid: string; email: string } }) {
   const [f, setF] = useState({ uid: "", email: "", displayName: "", role: "support" as Role, providers: ["google.com", "password"] as Provider[] });
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [msg, setMsg] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
+  const setMsg = report;
   const [busy, setBusy] = useState(false);
 
   async function submit(e: React.FormEvent) {
@@ -125,7 +136,7 @@ function AddForm({ me }: { me: { uid: string; email: string } }) {
     try {
       const ref = doc(clientDb, AUTHZ_COLLECTION, uid);
       if ((await getDoc(ref)).exists()) {
-        setMsg({ tone: "err", text: "This account is already on the list. Change it in the table instead." });
+        setMsg({ tone: "err", text: "Already on the list", description: "Change their access in the table instead." });
         return;
       }
       await setDoc(ref, {
@@ -140,9 +151,9 @@ function AddForm({ me }: { me: { uid: string; email: string } }) {
         updatedBy: normalizeEmail(me.email),
       });
       setF({ uid: "", email: "", displayName: "", role: "support", providers: ["google.com", "password"] });
-      setMsg({ tone: "ok", text: `${email} can now sign in.` });
+      setMsg({ tone: "ok", text: "Access granted", description: `${email} can now sign in.` });
     } catch (err) {
-      setMsg({ tone: "err", text: errText(err) });
+      { const m = errText(err); setMsg({ tone: "err", text: m.title, description: m.description }); }
     } finally {
       setBusy(false);
     }
@@ -172,7 +183,6 @@ function AddForm({ me }: { me: { uid: string; email: string } }) {
         <ProviderChecks idPrefix="add" value={f.providers} onChange={(v) => setF((x) => ({ ...x, providers: v }))} />
         {errors.providers && <p className="err" role="alert">{errors.providers}</p>}
       </fieldset>
-      {msg && <Banner tone={msg.tone}>{msg.text}</Banner>}
       <button className="btn btn-primary w-full" disabled={busy}>
         {busy ? <Loader2 aria-hidden className="size-4 animate-spin" /> : null}
         {busy ? "Granting…" : "Grant access"}
@@ -186,7 +196,7 @@ function RowEditor({ r, self, me, dupe }: { r: Row; self: boolean; me: { email: 
   const [status, setStatus] = useState<AccessStatus>(r.status);
   const [providers, setProviders] = useState<Provider[]>(r.allowedProviders ?? []);
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
+  const setMsg = report;
   // A live update from elsewhere resets the row.
   useEffect(() => {
     setRole(r.role);
@@ -198,14 +208,14 @@ function RowEditor({ r, self, me, dupe }: { r: Row; self: boolean; me: { email: 
   const id = `row-${r.uid}`;
 
   async function save() {
-    if (!providers.length) return setMsg({ tone: "err", text: "Allow at least one sign-in method." });
+    if (!providers.length) return void toast.warning("Allow at least one sign-in method");
     setBusy(true);
     setMsg(null);
     try {
       await updateDoc(doc(clientDb, AUTHZ_COLLECTION, r.uid), { role, status, allowedProviders: providers, updatedAt: serverTimestamp(), updatedBy: normalizeEmail(me.email) });
-      setMsg({ tone: "ok", text: status === "active" ? "Saved. Applies now." : "Saved. Their access ended now." });
+      setMsg({ tone: "ok", text: "Changes saved", description: status === "active" ? "Applies now." : "Their access has ended." });
     } catch (err) {
-      setMsg({ tone: "err", text: errText(err) });
+      { const m = errText(err); setMsg({ tone: "err", text: m.title, description: m.description }); }
     } finally {
       setBusy(false);
     }
@@ -242,7 +252,6 @@ function RowEditor({ r, self, me, dupe }: { r: Row; self: boolean; me: { email: 
             {busy ? "Saving…" : "Save"}
           </button>
         )}
-        {msg && <p role={msg.tone === "err" ? "alert" : "status"} className={`mt-2 text-xs font-medium ${msg.tone === "ok" ? "text-ok" : "text-danger"}`}>{msg.text}</p>}
       </td>
     </tr>
   );

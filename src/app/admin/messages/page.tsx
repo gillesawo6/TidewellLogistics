@@ -1,36 +1,50 @@
+import Link from "next/link";
 import { PageTitle, Empty } from "@/components/app/AppShell";
-import { ButtonAction } from "@/components/admin/SmallForms";
+import { Filters } from "@/components/admin/Filters";
 import { requireStaffPage } from "@/lib/server/auth";
 import { adminDb } from "@/lib/firebase/admin";
 import { fmtDateTime } from "@/lib/site";
-import { messageStatusAction } from "../actions";
+import { MESSAGE_STATUS_LABEL } from "@/lib/domain";
 
-export const metadata = { title: "Messages" };
+export const metadata = { title: "Enquiries" };
 
-export default async function Messages() {
+const TONE: Record<string, string> = { new: "chip-accent", in_progress: "chip-progress", handled: "chip-ok" };
+
+export default async function Messages({ searchParams }: { searchParams: Promise<{ q?: string; status?: string }> }) {
   await requireStaffPage("messages.view");
-  const snap = await adminDb().collection("messages").orderBy("createdAt", "desc").limit(200).get();
+  const { q, status } = await searchParams;
+  const snap = await adminDb().collection("messages").orderBy("createdAt", "desc").limit(500).get();
+  let list = snap.docs.map((d) => ({ id: d.id, ...(d.data() as { name: string; email: string; phone?: string; category: string; message: string; status: string; createdAt: string; assignedTo?: string; handledBy?: string }) }));
+  const counts = { new: list.filter((m) => m.status === "new").length, in_progress: list.filter((m) => m.status === "in_progress").length };
+  if (status && status in MESSAGE_STATUS_LABEL) list = list.filter((m) => m.status === status);
+  if (q) {
+    const n = q.toLowerCase();
+    list = list.filter((m) => [m.name, m.email, m.phone, m.category, m.message].some((v) => v?.toLowerCase().includes(n)));
+  }
   return (
     <>
-      <PageTitle title="Contact messages" lead="From the contact page and the portal's support form." />
-      {snap.empty ? <Empty title="No messages yet." /> : (
-        <ul className="space-y-3">
-          {snap.docs.map((d) => (
-            <li key={d.id} className="card p-5">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <p className="font-semibold">{d.get("name")} <span className="font-normal text-muted">· {d.get("category")}</span></p>
-                  <p className="t-small"><a className="link-u" href={`mailto:${d.get("email")}`}>{d.get("email")}</a>{d.get("phone") ? ` · ${d.get("phone")}` : ""} · {fmtDateTime(d.get("createdAt"))}</p>
-                </div>
-                <span className={`chip ${d.get("status") === "new" ? "chip-accent" : "chip-ok"}`}>{d.get("status") === "new" ? "New" : `Handled by ${d.get("handledBy")}`}</span>
-              </div>
-              <p className="mt-3 whitespace-pre-line text-[0.95rem]">{d.get("message")}</p>
-              <div className="mt-4">
-                <ButtonAction action={messageStatusAction} fields={{ id: d.id, status: d.get("status") === "new" ? "handled" : "new" }} label={d.get("status") === "new" ? "Mark handled" : "Reopen"} success="Updated." />
-              </div>
-            </li>
-          ))}
-        </ul>
+      <PageTitle title="Enquiries" lead={`From the contact page. ${counts.new} new · ${counts.in_progress} in progress.`} />
+      <Filters q={q} status={status} placeholder="Name, email, topic, words in the message…" options={Object.entries(MESSAGE_STATUS_LABEL)} />
+      {list.length === 0 ? <Empty title={snap.empty ? "No enquiries yet." : "No enquiries match."} /> : (
+        <div className="card overflow-x-auto">
+          <table className="table min-w-[820px]">
+            <thead><tr><th>From</th><th>Topic</th><th>Message</th><th>Received</th><th>Status</th></tr></thead>
+            <tbody>
+              {list.map((m) => (
+                <tr key={m.id}>
+                  <td><Link href={`/admin/messages/${m.id}`} className="link-u font-medium">{m.name}</Link><span className="t-small block">{m.email}</span></td>
+                  <td className="whitespace-nowrap">{m.category}</td>
+                  <td className="max-w-[340px]"><span className="line-clamp-2 text-sm text-ink-2">{m.message}</span></td>
+                  <td className="whitespace-nowrap text-sm">{fmtDateTime(m.createdAt)}</td>
+                  <td>
+                    <span className={`chip ${TONE[m.status] ?? "chip-neutral"}`}>{MESSAGE_STATUS_LABEL[m.status] ?? m.status}</span>
+                    {m.status === "in_progress" && m.assignedTo && <span className="t-small block">{m.assignedTo}</span>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </>
   );

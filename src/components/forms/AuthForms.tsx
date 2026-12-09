@@ -12,22 +12,9 @@ import { clientAuth, firebaseWebConfigured } from "@/lib/firebase/client";
 import { AccessScreen } from "@/components/auth/AccessScreen";
 import { safeNext, signOutEverywhere, verifyAccess } from "@/components/auth/access";
 import { Field } from "./Field";
+import { toast } from "@/components/ui/toast";
+import { isUserCancel, logError } from "@/lib/errors";
 
-/** Firebase errors in plain words. Wrong email and wrong password read the same, so neither is confirmed. */
-const FB_ERR: Record<string, string> = {
-  "auth/invalid-credential": "That email and password don't match.",
-  "auth/wrong-password": "That email and password don't match.",
-  "auth/user-not-found": "That email and password don't match.",
-  "auth/invalid-email": "Enter a valid email address.",
-  "auth/too-many-requests": "Too many attempts. Wait a few minutes, or reset your password.",
-  "auth/network-request-failed": "No connection. Check your internet and try again.",
-  "auth/popup-blocked": "Your browser blocked the Google window. Allow pop-ups for this site, or sign in with email.",
-  "auth/operation-not-allowed": "This sign-in method isn't switched on for the portal yet.",
-  "auth/unauthorized-domain": "Google sign-in isn't set up for this web address yet.",
-  "auth/credential-already-in-use": "That Google account is already used by a different sign-in. Your administrator can resolve it.",
-  "auth/email-already-in-use": "That email is already used by a different sign-in. Your administrator can resolve it.",
-};
-const fbMessage = (e: unknown) => FB_ERR[(e as { code?: string }).code ?? ""] ?? "Something went wrong. Please try again.";
 const codeOf = (e: unknown) => (e as { code?: string }).code ?? "";
 
 /** A form-level message: a coloured rule, an icon and the text. Errors are alerts, confirmations are status. */
@@ -87,11 +74,13 @@ function SignInNotSetUp() {
   );
 }
 
-export function LoginForm(props: { next?: string; notice?: string }) {
+export type Notice = { tone: "success" | "warning" | "info"; title: string; description?: string };
+
+export function LoginForm(props: { next?: string; notice?: Notice }) {
   return firebaseWebConfigured ? <LoginFormInner {...props} /> : <SignInNotSetUp />;
 }
 
-function LoginFormInner({ next, notice }: { next?: string; notice?: string }) {
+function LoginFormInner({ next, notice }: { next?: string; notice?: Notice }) {
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>("init");
   const [email, setEmail] = useState("");
@@ -103,6 +92,11 @@ function LoginFormInner({ next, notice }: { next?: string; notice?: string }) {
   // A Google credential waiting to be added to an existing password account (account-exists-with-different-credential).
   const pending = useRef<{ credential: AuthCredential; email: string } | null>(null);
   const started = useRef(false);
+
+  // A notice from the URL (session expired, password changed) is shown once, as a toast with a fixed id.
+  useEffect(() => {
+    if (notice) toast[notice.tone](notice.title, { description: notice.description, id: `login-${notice.title}` });
+  }, [notice]);
 
   const finish = useCallback(
     async (user: User) => {
@@ -118,7 +112,7 @@ function LoginFormInner({ next, notice }: { next?: string; notice?: string }) {
       }
       if (r.kind === "expired") {
         await signOut(clientAuth).catch(() => {});
-        setError("Your sign-in expired. Please sign in again.");
+        toast.warning("Session expired", { description: "Sign in to continue.", id: "session-expired" });
         setBusy(null);
         return setPhase("form");
       }
@@ -144,8 +138,9 @@ function LoginFormInner({ next, notice }: { next?: string; notice?: string }) {
     if (code === "auth/user-disabled") return router.replace("/access-denied?r=disabled");
     // Sign-up is switched off for the project: a Google account with no staff account behind it.
     if (code === "auth/admin-restricted-operation") return router.replace("/access-denied?r=not_authorized");
-    if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request" || code === "auth/user-cancelled") return;
-    setError(fbMessage(e));
+    if (isUserCancel(e)) return;
+    const m = logError("sign-in", e);
+    toast.error(m.title, { description: m.description });
   }
 
   async function withPassword(e: React.FormEvent) {
@@ -171,7 +166,7 @@ function LoginFormInner({ next, notice }: { next?: string; notice?: string }) {
             await signOut(clientAuth).catch(() => {});
             pending.current = null;
             setBusy(null);
-            return setError(fbMessage(le));
+            { const m = logError("sign-in.link-google", le); toast.error(m.title, { description: m.description }); return; }
           }
         }
         pending.current = null;
@@ -233,7 +228,6 @@ function LoginFormInner({ next, notice }: { next?: string; notice?: string }) {
   const disabled = !!busy;
   return (
     <div className="space-y-6">
-      {notice && <Banner tone="ok">{notice}</Banner>}
       {info && <Banner tone="info">{info}</Banner>}
 
       <button type="button" onClick={withGoogle} disabled={disabled} className="btn btn-secondary btn-lg w-full gap-3">
@@ -292,7 +286,9 @@ function ForgotFormInner() {
     } catch (err) {
       const code = codeOf(err);
       if (code === "auth/network-request-failed" || code === "auth/too-many-requests" || code === "auth/invalid-email") {
-        setError(fbMessage(err));
+        const m = logError("password-reset", err);
+        if (code === "auth/invalid-email") setError(m.title);
+        else toast.error(m.title, { description: m.description });
         return setState("idle");
       }
       // Anything else (no such account, for instance) gets the same answer as success.
@@ -334,6 +330,7 @@ export function SignOutButton({ className = "btn btn-ghost btn-sm" }: { classNam
       onClick={async () => {
         setBusy(true);
         await signOutEverywhere();
+        toast.success("Signed out successfully");
         router.replace("/login");
         router.refresh();
       }}

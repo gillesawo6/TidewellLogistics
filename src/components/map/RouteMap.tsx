@@ -5,12 +5,12 @@ import type { Map as MLMap, Marker } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 
 /** Served from public/ (copied by scripts/copy-map-worker.mjs); MapLibre cannot find it inside the bundle. */
-const WORKER_URL = "/vendor/maplibre-gl-worker.mjs";
+export const WORKER_URL = "/vendor/maplibre-gl-worker.mjs";
 
 export type MapPoint = { lat: number; lng: number; label: string; kind: "origin" | "destination" | "office" | "event" };
 
 /** CARTO's free basemap styles (vector tiles, OpenStreetMap data). Attribution is drawn by the style. */
-const STYLE = "https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json";
+export const STYLE = "https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json";
 
 const R = 6371;
 const rad = (d: number) => (d * Math.PI) / 180;
@@ -20,7 +20,7 @@ export function greatCircleKm(a: { lat: number; lng: number }, b: { lat: number;
 }
 
 /** Points along the great circle, so long legs curve the way they do on a globe. */
-function arc(a: { lat: number; lng: number }, b: { lat: number; lng: number }, n = 64): [number, number][] {
+export function arc(a: { lat: number; lng: number }, b: { lat: number; lng: number }, n = 64): [number, number][] {
   const [φ1, λ1, φ2, λ2] = [rad(a.lat), rad(a.lng), rad(b.lat), rad(b.lng)];
   const d = 2 * Math.asin(Math.sqrt(Math.sin((φ2 - φ1) / 2) ** 2 + Math.cos(φ1) * Math.cos(φ2) * Math.sin((λ2 - λ1) / 2) ** 2));
   if (d === 0) return [[a.lng, a.lat]];
@@ -164,7 +164,7 @@ export function RouteMap({
 
   return (
     <div className={`relative overflow-hidden rounded-[var(--radius-lg)] bg-[#e8e4dc] shadow-[0_0_0_1px_var(--color-line)] ${className}`}>
-      <div ref={box} className="absolute inset-0" aria-label="Map" role="region" />
+      <div ref={box} className="!absolute inset-0" aria-label="Map" role="region" />
       {!ready && !failed && <div className="skeleton absolute inset-0 !rounded-none" aria-hidden />}
       {failed && <p className="absolute inset-0 grid place-items-center p-6 text-center text-sm text-muted">The map couldn&rsquo;t load. Locations are listed beside it.</p>}
     </div>

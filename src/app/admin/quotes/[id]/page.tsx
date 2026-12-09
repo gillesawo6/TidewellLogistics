@@ -103,7 +103,7 @@ export default async function AdminQuote({ params }: { params: Promise<{ id: str
           {(canPrice || canConvert) && (
             <section className="card space-y-4 p-6">
               <h2 className="font-semibold">Actions</h2>
-              {canPrice && q.status === "submitted" && <ButtonAction action={quoteStatusAction} fields={{ id: q.id, status: "in_review" }} label="Mark as in review" success="Marked in review." />}
+              {canPrice && q.status === "submitted" && <ButtonAction action={quoteStatusAction} fields={{ id: q.id, status: "in_review" }} label="Mark as in review" success="Marked in review" />}
               {canConvert && q.status === "quoted" && <RecordAcceptance action={recordAcceptanceAction} id={q.id} />}
               {canConvert && q.status === "accepted" && <ButtonAction action={convertQuoteAction} fields={{ id: q.id }} label="Convert to shipment" className="btn btn-accent" pending="Booking…" />}
               {q.shipmentId && <Link href={`/admin/shipments/${q.shipmentId}`} className="btn btn-primary btn-sm">Open shipment</Link>}

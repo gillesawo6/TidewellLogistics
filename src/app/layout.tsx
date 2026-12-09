@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { getSettings } from "@/lib/server/content";
 import { siteUrl } from "@/lib/site";
+import { Toaster } from "@/components/ui/toast";
 import "./globals.css";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" data-type="service" className={`${geist.variable} ${geistMono.variable}`}>
       <body>
         {children}
+        <Toaster />
       </body>
     </html>
   );

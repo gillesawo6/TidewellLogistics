@@ -14,7 +14,7 @@ export function ServiceForm({ service, original, photos }: { service: Service; o
   const lines = (t: string) => t.split("\n").map((l) => l.trim()).filter(Boolean);
   const payload = JSON.stringify({ ...s, benefits: lines(benefits), process: lines(process), updatedAt: undefined });
   return (
-    <ActionForm action={saveServiceAction} success="Service saved and published." className="max-w-4xl space-y-6">
+    <ActionForm action={saveServiceAction} success="Service published" className="max-w-4xl space-y-6">
       {(st) => (
         <>
           <input type="hidden" name="service" value={payload} />

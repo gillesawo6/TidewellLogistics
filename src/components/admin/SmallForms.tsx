@@ -6,7 +6,7 @@ import type { FormState } from "@/lib/form-state";
 type Act = (s: FormState, fd: FormData) => Promise<FormState>;
 
 /** One-button server action with hidden fields and inline result. */
-export function ButtonAction({ action, fields, label, pending = "Working…", className = "btn btn-secondary btn-sm", success = "Done.", confirm }: { action: Act; fields: Record<string, string>; label: string; pending?: string; className?: string; success?: string; confirm?: string }) {
+export function ButtonAction({ action, fields, label, pending = "Working…", className = "btn btn-secondary btn-sm", success = "Done", confirm }: { action: Act; fields: Record<string, string>; label: string; pending?: string; className?: string; success?: string; confirm?: string }) {
   return (
     <ActionForm action={action} className="space-y-2" success={success}>
       {() => (
@@ -23,9 +23,9 @@ export function ButtonAction({ action, fields, label, pending = "Working…", cl
   );
 }
 
-export function NoteForm({ action, id, kind }: { action: Act; id: string; kind: "shipments" | "quotes" }) {
+export function NoteForm({ action, id, kind }: { action: Act; id: string; kind: "shipments" | "quotes" | "messages" }) {
   return (
-    <ActionForm action={action} success="Note added." resetOnSuccess className="space-y-3">
+    <ActionForm action={action} success="Note added" resetOnSuccess className="space-y-3">
       {(st) => (
         <>
           <input type="hidden" name="id" value={id} />
@@ -41,7 +41,7 @@ export function NoteForm({ action, id, kind }: { action: Act; id: string; kind: 
 
 export function RecordAcceptance({ action, id }: { action: Act; id: string }) {
   return (
-    <ActionForm action={action} success="Marked as accepted." className="space-y-2">
+    <ActionForm action={action} success="Marked as accepted" className="space-y-2">
       {(st) => (
         <>
           <input type="hidden" name="id" value={id} />

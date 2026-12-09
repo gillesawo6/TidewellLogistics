@@ -68,11 +68,44 @@ export function searchCities(code: string, q: string, limit = 50): { total: numb
   return { total: scored.length, results: scored.slice(0, limit).map((x) => strip(x.c)) };
 }
 
-/** Validates a country/city pair against the dataset. Returns the canonical record or null. */
-export function resolveCity(code: string, name: string): CityOpt | null {
+/**
+ * Validates a country/city pair against the dataset and returns the canonical record, or null.
+ *
+ * Several cities can share a name within one country (Boston in Georgia, Massachusetts and New York). `hint` is
+ * the position the person picked in the form: the nearest same-named city wins, so the choice made in the list
+ * is kept. Without a hint, an ambiguous name returns null rather than a guess.
+ */
+export function resolveCity(code: string, name: string, hint?: { lat?: number | null; lng?: number | null } | null): CityOpt | null {
   const n = norm(name);
-  const hit = citiesOf(code).find((c) => c.key === n);
-  return hit ? strip(hit) : null;
+  const hits = citiesOf(code).filter((c) => c.key === n);
+  if (!hits.length) return null;
+  if (hits.length === 1) return strip(hits[0]);
+  if (hint && typeof hint.lat === "number" && typeof hint.lng === "number") {
+    const d = (c: CityOpt) => (c.lat - hint.lat!) ** 2 + (c.lng - hint.lng!) ** 2;
+    return strip([...hits].sort((a, b) => d(a) - d(b))[0]);
+  }
+  return null;
 }
 
 const strip = ({ name, region, lat, lng }: CityOpt) => ({ name, region, lat, lng });
+
+/**
+ * Resolves free text like "Birmingham, United Kingdom" or "Felixstowe, GB" to a city in the dataset.
+ * Returns null unless both the country and the city match exactly (after normalising), so a vague or
+ * misspelled location is reported as unresolved instead of being placed somewhere arbitrary.
+ */
+export function resolvePlaceText(text: string | null | undefined): { label: string; lat: number; lng: number } | null {
+  if (!text) return null;
+  const parts = text.split(",").map((x) => x.trim()).filter(Boolean);
+  if (parts.length < 2) return null;
+  const countryText = norm(parts[parts.length - 1]);
+  const country = listCountries().find((c) => norm(c.name) === countryText || c.code.toLowerCase() === countryText || (countryText === "uk" && c.code === "GB"));
+  if (!country) return null;
+  // "City, Region, Country" names the region, which settles cities that share a name.
+  const region = parts.length >= 3 ? norm(parts[parts.length - 2]) : null;
+  const named = citiesOf(country.code).filter((c) => c.key === norm(parts[0]));
+  const city = region ? (named.find((c) => norm(c.region) === region) ?? null) : named.length === 1 ? named[0] : null;
+  if (!city || !Number.isFinite(city.lat) || !Number.isFinite(city.lng)) return null;
+  // An ambiguous name without its region stays unmapped rather than being placed in the wrong town.
+  return { label: `${city.name}, ${country.name}`, lat: city.lat, lng: city.lng };
+}

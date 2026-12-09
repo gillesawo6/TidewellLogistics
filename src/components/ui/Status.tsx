@@ -3,6 +3,7 @@ import { QUOTE_STATUS_LABEL, SHIPMENT_STATUS_LABEL, type QuoteStatus, type Shipm
 const SHIP_TONE: Record<ShipmentStatus, string> = {
   created: "chip-neutral", awaiting_pickup: "chip-neutral", picked_up: "chip-progress", processing: "chip-progress",
   in_transit: "chip-progress", customs: "chip-warn", out_for_delivery: "chip-accent", delivered: "chip-ok", exception: "chip-danger",
+  on_hold: "chip-warn", cancelled: "chip-neutral",
 };
 const QUOTE_TONE: Record<QuoteStatus, string> = {
   submitted: "chip-neutral", in_review: "chip-progress", quoted: "chip-accent", accepted: "chip-ok",

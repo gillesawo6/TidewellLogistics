@@ -22,7 +22,7 @@ export function QuotationBuilder({ id, existing, resend }: { id: string; existin
   const payload = JSON.stringify({ currency, lines: lines.map((l) => ({ label: l.label, amount: l.amount === "" ? NaN : Number(l.amount) })), validUntil, notes: notes || undefined, transitNote: transitNote || undefined });
 
   return (
-    <ActionForm action={sendQuotationAction} success="Quotation sent to the customer." className="space-y-5">
+    <ActionForm action={sendQuotationAction} success="Quotation sent" className="space-y-5">
       {(st) => (
         <>
           <input type="hidden" name="id" value={id} />

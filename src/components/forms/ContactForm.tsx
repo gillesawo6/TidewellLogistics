@@ -1,5 +1,7 @@
 "use client";
 
+import { toast } from "@/components/ui/toast";
+import { httpMessage, logError } from "@/lib/errors";
 import { useState } from "react";
 import { Check, Loader2 } from "lucide-react";
 import { Field } from "./Field";
@@ -18,7 +20,6 @@ export function ContactForm({ defaults }: { defaults?: { name?: string; email?: 
   const [f, setF] = useState({ name: defaults?.name ?? "", email: defaults?.email ?? "", phone: "", category: "", message: "", website: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [state, setState] = useState<"idle" | "busy" | "sent">("idle");
-  const [serverError, setServerError] = useState<string | null>(null);
   const set = (k: keyof typeof f, v: string) => setF((x) => ({ ...x, [k]: v }));
 
   async function submit(e: React.FormEvent) {
@@ -29,20 +30,20 @@ export function ContactForm({ defaults }: { defaults?: { name?: string; email?: 
       return;
     }
     setErrors({});
-    setServerError(null);
     setState("busy");
     try {
       const res = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(f) });
-      const j = await res.json();
+      const j = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setServerError(j.error ?? "We couldn't send your message.");
+        reportFailure(res.status, j, "message");
         if (j.fields) setErrors(j.fields);
         setState("idle");
         return;
       }
       setState("sent");
-    } catch {
-      setServerError("No connection. Your message wasn't sent; try again.");
+    } catch (err) {
+      const m = logError("contact.submit", err);
+      toast.error(m.title === "Something went wrong" ? "Message not sent" : m.title, { description: "Nothing was sent. Try again." });
       setState("idle");
     }
   }
@@ -75,11 +76,17 @@ export function ContactForm({ defaults }: { defaults?: { name?: string; email?: 
         </Field>
       </div>
       <Field label="Message" required error={errors.message}>{(p) => <textarea {...p} className="input" rows={5} value={f.message} onChange={(e) => set("message", e.target.value)} />}</Field>
-      {serverError && <p role="alert" className="rounded-2xl bg-danger-soft px-4 py-3 text-sm font-medium text-danger">{serverError}</p>}
       <button className="btn btn-primary btn-lg" disabled={state === "busy"}>
         {state === "busy" && <Loader2 className="size-4 animate-spin" aria-hidden />}
         {state === "busy" ? "Sending…" : "Send message"}
       </button>
     </form>
   );
+}
+
+/** Reports a failed submission as one toast: field problems as a warning, everything else as an error. */
+function reportFailure(status: number, j: { error?: string; fields?: Record<string, string> }, what: string) {
+  if (j.fields && Object.keys(j.fields).length) return toast.warning(j.error ?? "Check the highlighted fields");
+  const m = j.error ? { title: j.error, description: undefined } : httpMessage(status);
+  toast.error(m.title, { description: m.description ?? `Your ${what} wasn't sent.` });
 }
