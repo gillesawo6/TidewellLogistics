@@ -427,3 +427,15 @@ body {
   .dossier ol > li { break-inside: avoid; }
   .chip { border: 1px solid currentColor; }
 }
+
+/* Mobile menu bar: frosted surface over the scrolling menu sheet. Mostly opaque so the logo and close button
+   always read clearly; solid where backdrop blur isn't supported. */
+.mobile-bar-surface {
+  background: color-mix(in srgb, var(--color-ground) 88%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: inset 0 -1px 0 var(--color-line);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .mobile-bar-surface { background: var(--color-ground); }
+}

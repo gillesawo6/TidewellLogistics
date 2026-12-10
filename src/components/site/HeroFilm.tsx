@@ -11,6 +11,7 @@ import { Photo } from "@/components/ui/Photo";
  * - It pauses off screen. There is no on-screen pause button (removed at the client's request); visitors who
  *   ask their system for reduced motion get the still poster instead of the film.
  * - On scroll the film drifts slower than the page and the headline lifts away: transform and opacity only.
+ * - On small or touch screens the fade pauses while the tracking box ([data-hero-track]) has focus.
  */
 export function HeroFilm({ poster, alt, webm, mp4 }: { poster: string; alt: string; webm: string; mp4: string }) {
   const media = useRef<HTMLDivElement>(null);
@@ -43,7 +44,29 @@ export function HeroFilm({ poster, alt, webm, mp4 }: { poster: string; alt: stri
     const section = m?.closest("section");
     if (!m || !section || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const copy = section.querySelector<HTMLElement>("[data-hero-copy]");
+    const track = section.querySelector<HTMLElement>("[data-hero-track]");
+    // Phones, tablets and touch screens: while someone is typing a tracking number, the scroll fade must not
+    // hide the box they are using. Desktop keeps the fade exactly as it was.
+    const small = window.matchMedia("(max-width: 1023px), (pointer: coarse)");
+    let typing = false;
     let raf = 0;
+    let settle: ReturnType<typeof setTimeout> | undefined;
+    /** Ease opacity only when the override switches on or off; scroll-driven changes stay instant. */
+    const ease = () => {
+      if (!copy) return;
+      copy.style.transition = "opacity 240ms var(--ease-out)";
+      clearTimeout(settle);
+      settle = setTimeout(() => { copy.style.transition = ""; }, 260);
+    };
+    const setTyping = (v: boolean) => {
+      if (v === typing) return;
+      typing = v;
+      ease();
+      update();
+    };
+    // Focus moving from the input to the Track button is still "using the form"; decide after focus settles.
+    const onFocusIn = (e: FocusEvent) => { if (small.matches && track?.contains(e.target as Node)) setTyping(true); };
+    const onFocusOut = () => setTimeout(() => setTyping(!!track?.contains(document.activeElement)), 0);
     const update = () => {
       raf = 0;
       const vh = window.innerHeight;
@@ -52,7 +75,8 @@ export function HeroFilm({ poster, alt, webm, mp4 }: { poster: string; alt: stri
       m.style.transform = `translate3d(0, ${(y * 0.3).toFixed(1)}px, 0) scale(${(1 + t * 0.06).toFixed(4)})`;
       if (copy) {
         copy.style.transform = `translate3d(0, ${(y * -0.08).toFixed(1)}px, 0)`;
-        copy.style.opacity = String(Math.max(0, 1 - t * 1.4).toFixed(3));
+        // Final opacity: 1 while the tracking box is in use, otherwise the existing scroll-derived value.
+        copy.style.opacity = typing ? "1" : String(Math.max(0, 1 - t * 1.4).toFixed(3));
       }
     };
     const on = () => {
@@ -61,10 +85,15 @@ export function HeroFilm({ poster, alt, webm, mp4 }: { poster: string; alt: stri
     update();
     window.addEventListener("scroll", on, { passive: true });
     window.addEventListener("resize", on);
+    track?.addEventListener("focusin", onFocusIn);
+    track?.addEventListener("focusout", onFocusOut);
     return () => {
       window.removeEventListener("scroll", on);
       window.removeEventListener("resize", on);
+      track?.removeEventListener("focusin", onFocusIn);
+      track?.removeEventListener("focusout", onFocusOut);
       cancelAnimationFrame(raf);
+      clearTimeout(settle);
     };
   }, []);
 

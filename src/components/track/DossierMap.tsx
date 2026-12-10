@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Printer } from "lucide-react";
 import { MODE_LABEL, SHIPMENT_STATUS_LABEL, type Mode, type ShipmentStatus } from "@/lib/domain";
 import { TrackingMap, type RouteNote } from "./TrackingMap";
 import { useJourney, type PublicEvent } from "./Journey";
@@ -76,13 +75,5 @@ export function DossierMap(props: {
         {note && <p className="text-xs text-muted sm:col-span-2">{note.text}</p>}
       </dl>
     </section>
-  );
-}
-
-export function PrintButton() {
-  return (
-    <button type="button" onClick={() => window.print()} className="btn btn-secondary btn-sm print:hidden">
-      <Printer aria-hidden className="size-4" /> Print dossier
-    </button>
   );
 }

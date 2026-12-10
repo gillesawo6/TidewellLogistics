@@ -112,32 +112,22 @@ export function SignInMethods() {
     }
   }
 
-  const Item = ({ p, on, detail, children }: { p: Provider; on: boolean; detail?: string; children?: React.ReactNode }) => (
-    <li className="grid gap-3 border-b border-line py-5 sm:grid-cols-[1fr_auto] sm:items-center">
-      <div>
-        <p className="font-semibold">{PROVIDER_LABEL[p]}</p>
-        <p className="t-small mt-0.5">
-          {on ? <span className="inline-flex items-center gap-1.5 text-ok"><Check aria-hidden className="size-4" /> Linked{detail ? ` · ${detail}` : ""}</span> : allowed.includes(p) ? "Not linked yet" : "Not enabled for your account by your administrator"}
-        </p>
-      </div>
-      {children}
-    </li>
-  );
-
   return (
     <div className="max-w-2xl">
       <p className="t-small">Signed in as <span className="font-semibold text-ink">{user.email}</span>. Account reference <span className="t-mono">{user.uid}</span>.</p>
       <ul className="mt-4 border-t border-ink/80">
-        <Item p="google.com" on={!!google} detail={google?.email ?? undefined}>
+        <Item p="google.com" on={!!google} allowed={allowed} detail={google?.email ?? undefined}>
           {!google && allowed.includes("google.com") && (
             <button type="button" className="btn btn-secondary" onClick={addGoogle} disabled={!!busy}>
               {busy === "google" ? <Loader2 aria-hidden className="size-4 animate-spin" /> : null} Link Google
             </button>
           )}
         </Item>
-        <Item p="password" on={!!password}>
+        <Item p="password" on={!!password} allowed={allowed}>
           {!password && allowed.includes("password") && (
             <form onSubmit={addPassword} className="grid gap-2 sm:w-72" noValidate>
+              {/* Tells password managers which account this new password belongs to. */}
+              <input type="email" name="username" autoComplete="username" value={user.email ?? ""} readOnly hidden />
               <label className="sr-only" htmlFor="pw-a">New password</label>
               <input id="pw-a" type="password" autoComplete="new-password" placeholder="New password (8+ characters)" className="input" value={pw.a} onChange={(e) => setPw((x) => ({ ...x, a: e.target.value }))} />
               <label className="sr-only" htmlFor="pw-b">Repeat the password</label>
@@ -168,5 +158,24 @@ export function SignInMethods() {
 
       <p className="t-small mt-8">Which methods you may use is set by your administrator. Linking never creates a second account: both methods open this one.</p>
     </div>
+  );
+}
+
+/**
+ * One sign-in method row. Declared at module level on purpose: a component defined inside another component's
+ * render is a new type on every render, so React would unmount and remount the row (and the password inputs in
+ * it) on each keystroke, dropping focus.
+ */
+function Item({ p, on, allowed, detail, children }: { p: Provider; on: boolean; allowed: Provider[]; detail?: string; children?: React.ReactNode }) {
+  return (
+    <li className="grid gap-3 border-b border-line py-5 sm:grid-cols-[1fr_auto] sm:items-center">
+      <div>
+        <p className="font-semibold">{PROVIDER_LABEL[p]}</p>
+        <p className="t-small mt-0.5">
+          {on ? <span className="inline-flex items-center gap-1.5 text-ok"><Check aria-hidden className="size-4" /> Linked{detail ? ` · ${detail}` : ""}</span> : allowed.includes(p) ? "Not linked yet" : "Not enabled for your account by your administrator"}
+        </p>
+      </div>
+      {children}
+    </li>
   );
 }

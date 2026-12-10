@@ -130,7 +130,7 @@ export default async function Home() {
                 Request a quote <ArrowRight aria-hidden className="arrow size-4" />
               </Link>
             </div>
-            <div className="lg:col-span-6 lg:col-start-7">
+            <div className="lg:col-span-6 lg:col-start-7" data-hero-track>
               <TrackBox label="Track a shipment" />
             </div>
           </div>

@@ -99,6 +99,10 @@ export function Nav({ companyName, services, signedIn, isStaff }: { companyName:
         hide && !mobile ? "-translate-y-[130%]" : ""
       } ${mobile ? "max-lg:bg-ground max-lg:[backdrop-filter:none]" : ""}`}
     >
+      {/* Mobile menu open: the bar gets its own frosted surface. It sits above the sheet (-z-10) and below the
+          logo and close button, so menu items scroll underneath it instead of showing through. It is a sibling of
+          the sheet, so its backdrop-filter can't become the fixed sheet's containing block. */}
+      <span aria-hidden className={`mobile-bar-surface pointer-events-none absolute inset-0 -z-[5] transition-opacity duration-300 lg:hidden ${mobile ? "opacity-100" : "opacity-0"}`} />
       <div className="wrap relative">
         <a className="skip-link pointer-events-auto" href="#main">
           Skip to content

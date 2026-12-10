@@ -5,7 +5,8 @@ import { PageHeader } from "@/components/site/PageHeader";
 import { TrackBox } from "@/components/site/TrackBox";
 import { ShipmentChip } from "@/components/ui/Status";
 import { JourneyProvider, HistoryList } from "@/components/track/Journey";
-import { DossierMap, PrintButton } from "@/components/track/DossierMap";
+import { DossierMap } from "@/components/track/DossierMap";
+import { ExportDossier } from "@/components/track/ExportDossier";
 import { Barcode, Milestones, RecordSections, RouteDiagram } from "@/components/track/Dossier";
 import { getSettings } from "@/lib/server/content";
 import { trackPublic, type PublicTracking } from "@/lib/server/shipments";
@@ -103,7 +104,7 @@ function Result({ t, company }: { t: PublicTracking; company: string }) {
             <p className="t-mono text-sm text-muted">{t.trackingNumber}</p>
             <div className="flex items-center gap-2">
               <ShipmentChip status={t.status} />
-              <PrintButton />
+              <ExportDossier trackingNumber={t.trackingNumber} company={company} />
             </div>
           </div>
           <h2 className="t-h2 mt-4">

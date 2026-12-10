@@ -20,6 +20,7 @@
     "node": "24.x"
   },
   "dependencies": {
+    "@react-pdf/renderer": "^4.9.2",
     "country-state-city": "^3.2.1",
     "firebase": "^13.4.0",
     "firebase-admin": "^14.5.1",
