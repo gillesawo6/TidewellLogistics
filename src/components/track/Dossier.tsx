@@ -12,8 +12,9 @@ export function Barcode({ value }: { value: string }) {
   // value is a validated tracking number (TW + 11 digits), so the generated SVG contains no user text.
   const { svg, width, height } = code128Svg(value, { module: 2, height: 56 });
   return (
-    <figure className="w-fit">
-      <div className="max-w-full overflow-hidden" style={{ aspectRatio: `${width} / ${height}`, width: Math.min(width, 300) }} dangerouslySetInnerHTML={{ __html: svg.replace(/width="\d+" height="\d+"/, 'width="100%" height="100%"') }} />
+    // Scales with its box (never wider than it), up to 300px; the SVG keeps its proportions and quiet zones.
+    <figure className="w-full max-w-[300px]">
+      <div className="w-full" style={{ aspectRatio: `${width} / ${height}` }} dangerouslySetInnerHTML={{ __html: svg.replace(/width="\d+" height="\d+"/, 'width="100%" height="100%"') }} />
       <figcaption className="t-mono mt-1 text-center text-xs tracking-[0.2em] text-ink-2">{value}</figcaption>
     </figure>
   );

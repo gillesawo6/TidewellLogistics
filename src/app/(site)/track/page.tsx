@@ -114,10 +114,10 @@ function Result({ t, company }: { t: PublicTracking; company: string }) {
             {t.origin.countryName} to {t.destination.countryName} · {MODE_LABEL[t.mode]}
           </p>
 
-          <div className="mt-6 flex flex-wrap items-end justify-between gap-5 rounded-2xl border border-line px-5 py-4 print:break-inside-avoid">
-            <dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
-              <div><dt className="text-xs text-muted">Waybill / tracking no.</dt><dd className="t-mono font-semibold">{t.trackingNumber}</dd></div>
-              <div><dt className="text-xs text-muted">Reference</dt><dd className="t-mono font-semibold">{t.reference}</dd></div>
+          <div className="mt-6 flex flex-col items-center gap-4 rounded-2xl border border-line px-4 py-5 text-center sm:px-5 print:break-inside-avoid">
+            <dl className="flex flex-wrap justify-center gap-x-8 gap-y-3 text-sm">
+              <div><dt className="whitespace-nowrap text-xs text-muted">Tracking no.</dt><dd className="t-mono whitespace-nowrap font-semibold">{t.trackingNumber}</dd></div>
+              <div><dt className="whitespace-nowrap text-xs text-muted">Reference</dt><dd className="t-mono whitespace-nowrap font-semibold">{t.reference}</dd></div>
             </dl>
             <Barcode value={t.trackingNumber} />
           </div>
